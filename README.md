@@ -86,3 +86,19 @@ Keep these files at the root:
 HTTPS is enforced in the Pages settings.
 
 DNS is a DNS-only Cloudflare CNAME, `wine` → `john-crm-ltd.github.io`. Website updates need no DNS change.
+
+## JohnCRM website chat
+
+The page loads the official JohnCRM widget from `https://app.johncrm.com/widget/chat.js`, asynchronously, at the end of `index.html`.
+
+Its public site key belongs to the **Wine Demo** workspace (`ORG-ZG7XRG0V`, Demo plan, Hong Kong time) in production JohnCRM:
+- The chat title is Aldermoor, with the dark theme and gold brand colour `#c9a45c`.
+- WebChat is enabled.
+- Automatic AI replies are **off**.
+- Knowledge Base setup is deferred.
+
+Manage the widget under Wine Demo → Configurations → WebChat at https://app.johncrm.com/. Staff answer visitor conversations under WebChat.
+
+The site key is public configuration, not a login credential. If it is rotated in JohnCRM, replace the snippet in `index.html` and publish again.
+
+"Book a tasting" and "Join the society" point visitors to this chat. The widget has no JavaScript API, so the page cannot open it or pass it the cart.
