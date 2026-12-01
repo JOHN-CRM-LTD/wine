@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aldermoor Estate</title>
+<meta name="description" content="Aldermoor Estate: small-lot wines from one Adelaide Hills hillside, delivered across Hong Kong. Demo store.">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#0b0d0c">
+<script>
+  /* Ask the age question before anything paints, unless a "yes" was saved in the last 30 days. */
+  (function () {
+    var root = document.documentElement, ok = false;
+    root.classList.add("js");
+    try {
+      var at = Number(localStorage.getItem("aldermoor.age"));
+      ok = at > 0 && Date.now() - at < 30 * 864e5;
+    } catch (e) {}
+    if (!ok) root.classList.add("age-pending");
+  })();
+</script>
+<link rel="preload" href="fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jost-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="images/hero-rose.jpg" as="image" fetchpriority="high">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<!-- Over-18 check. Shown before first paint by the script above; js/main.js answers it. -->
+<div class="age" id="age" role="dialog" aria-modal="true" aria-labelledby="age-title" aria-describedby="age-text">
+  <img class="age-bg" src="images/age-gate.webp" width="1551" height="1014" alt="" decoding="async">
+  <div class="age-shade" aria-hidden="true"></div>
+  <div class="age-panel">
+    <p class="mark mark-center" aria-label="Aldermoor Estate, established 1974"><span class="mark-name">ALDERMOOR</span><span class="mark-sub">ESTATE · EST. 1974</span></p>
+    <div class="age-ask" data-age-view="ask">
+      <p class="eye">Welcome</p>
+      <h2 id="age-title" tabindex="-1">Are you 18 or over?</h2>
+      <p id="age-text" class="age-text">You must be of legal drinking age to enter.</p>
+      <div class="age-actions">
+        <button type="button" class="gbtn gbtn-solid" data-age="yes">Yes, I'm 18 or over</button>
+        <button type="button" class="gbtn" data-age="no">No</button>
+      </div>
+    </div>
+    <div class="age-ask" data-age-view="no" hidden>
+      <h2 id="age-no-title" tabindex="-1">Sorry, you must be 18 or over to visit this site.</h2>
+      <div class="age-actions">
+        <button type="button" class="gbtn" data-age="back">Back</button>
+      </div>
+    </div>
+    <p class="law">Under the law of Hong Kong, intoxicating liquor must not be sold or supplied to a minor in the course of business.<br><span lang="zh-HK">根據香港法律，不得在業務過程中，向未成年人售賣或供應令人醺醉的酒類。</span></p>
+  </div>
+</div>
+
+<div class="page" id="page">
+<a class="skip" href="#main">Skip to content</a>
+<p class="announce">New release · 2019 Brut Rosé · Free delivery across Hong Kong on six bottles or more</p>
+
+<header class="top" id="top-bar">
+  <a class="mark" href="#top" aria-label="Aldermoor Estate, back to top"><span class="mark-name">ALDERMOOR</span><span class="mark-sub">ESTATE · EST. 1974</span></a>
+  <div class="top-actions">
+    <button type="button" class="cart-link" data-open-cart aria-haspopup="dialog">Cart (<span data-cart-count>0</span>)</button>
+    <button type="button" class="burger" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+  </div>
+  <nav class="nav mnav" id="mobile-nav" aria-label="Mobile" hidden>
+    <a href="#wines"><span>Wines</span></a>
+    <a href="#cellar"><span>Full cellar</span></a>
+    <a href="#estate"><span>Estate</span></a>
+    <a href="#visit"><span>Visit</span></a>
+    <a href="#club"><span>Wine club</span></a>
+    <a href="#footer"><span>Contact</span></a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="hph">
+      <div class="hph-zoom" data-hero-photos>
+        <!-- One photo per featured wine, added from js/wines.js; the first is here so it paints early. -->
+        <img class="is-on" src="images/hero-rose.jpg" width="1536" height="1024" alt="A bottle of Aldermoor 2019 Brut Rosé on black stone" fetchpriority="high" decoding="async">
+      </div>
+      <div class="hph-shade" aria-hidden="true"></div>
+      <div class="flecks" aria-hidden="true"></div>
+    </div>
+
+    <div class="hgrid">
+      <div class="hero-left">
+        <div class="hero-intro">
+          <p class="eye">Adelaide Hills · Small lot</p>
+          <h1 id="hero-title">Patience,<br><em>bottled.</em></h1>
+          <p class="lede">Estate-grown wines from a single hillside, made in small lots and released only when they are ready.</p>
+        </div>
+        <nav class="nav side" aria-label="Primary">
+          <a href="#wines"><span>Wines</span></a>
+          <a href="#cellar"><span>Full cellar</span></a>
+          <a href="#estate"><span>Estate</span></a>
+          <a href="#visit"><span>Visit</span></a>
+          <a href="#club"><span>Wine club</span></a>
+          <a href="#footer"><span>Contact</span></a>
+        </nav>
+      </div>
+      <div class="hero-right">
+        <div class="hero-wines" data-hero-texts></div>
+        <div class="hero-cta"><button type="button" class="gbtn" data-hero-shop>Shop this wine</button></div>
+        <div class="picker" role="group" aria-label="Choose a wine" data-hero-picker></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="intro">
+    <div class="rv intro-quote">
+      <p class="eye">Since 1974</p>
+      <p class="big-quote">One east-facing slope, three generations and half a century of doing things <em>the slow way.</em></p>
+    </div>
+    <div class="rv stats">
+      <div><p class="stat">1974</p><p class="stat-label">First vines planted</p></div>
+      <div><p class="stat">28 ha</p><p class="stat-label">Under vine, picked by hand</p></div>
+      <div><p class="stat">520 m</p><p class="stat-label">Above sea level</p></div>
+    </div>
+  </section>
+
+  <section class="wines" id="wines" aria-labelledby="wines-title">
+    <div class="wrap">
+      <div class="rv sec-head">
+        <div><p class="eye">The current release</p><h2 id="wines-title">Three wines, <em>no shortcuts</em></h2></div>
+        <a class="line-link" href="#cellar">View the full cellar</a>
+      </div>
+      <div class="cards" data-featured></div>
+    </div>
+  </section>
+
+  <section class="cellar" id="cellar" aria-labelledby="cellar-title">
+    <div class="wrap">
+      <div class="rv sec-head">
+        <div><p class="eye">The full cellar</p><h2 id="cellar-title">Everything we are <em>pouring now</em></h2></div>
+        <p class="sec-note">Delivered across Hong Kong. Free standard delivery on six bottles or more.</p>
+      </div>
+      <div class="cellar-groups" data-cellar></div>
+    </div>
+  </section>
+
+  <section class="estate" id="estate" aria-labelledby="estate-title">
+    <div class="wrap split">
+      <div class="zoom rv estate-photo"><img src="images/vineyard.jpg" width="1280" height="1024" loading="lazy" decoding="async" alt="Autumn vines on the Aldermoor hillside at sunrise, with mist in the valley"></div>
+      <div class="rv estate-copy">
+        <p class="eye">The estate</p>
+        <h2 id="estate-title">One hillside,<br>farmed <em>by hand.</em></h2>
+        <p>The Marlowe family planted the first vines at Aldermoor in 1974, on a slope the neighbours said was too steep and too cold to bother with. Three generations on, the same hillside gives us everything we bottle.</p>
+        <p>We pick by hand, ferment with wild yeasts and release each wine when it is ready, which is rarely when the calendar says it should be.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="visit" id="visit" aria-labelledby="visit-title">
+    <img class="visit-bg" src="images/cellar.jpg" width="1536" height="864" loading="lazy" decoding="async" alt="">
+    <div class="visit-shade" aria-hidden="true"></div>
+    <div class="wrap visit-grid">
+      <div class="rv visit-copy">
+        <p class="eye">Cellar door</p>
+        <h2 id="visit-title">Come for a glass.<br><em>Stay for the light.</em></h2>
+        <p>Open Thursday to Monday, 11am to 5pm. Tastings are hosted in the barrel hall and are by appointment.</p>
+        <button type="button" class="gbtn" data-chat-note aria-controls="visit-note" aria-expanded="false">Book a tasting</button>
+        <p class="chat-note" id="visit-note" hidden>Message us in the chat, bottom right.</p>
+      </div>
+      <div class="rv visit-list">
+        <div class="price-row"><div><p class="row-name">Estate tasting</p><p class="row-sub">Five wines with our cellar team · 45 minutes</p></div><span class="row-price">HK$130</span></div>
+        <div class="price-row"><div><p class="row-name">Vineyard and barrel tour</p><p class="row-sub">Walk Block 7, then taste from barrel · 90 minutes</p></div><span class="row-price">HK$310</span></div>
+        <div class="price-row"><div><p class="row-name">Long table lunch</p><p class="row-sub">Four courses with matched wines · Saturdays</p></div><span class="row-price">HK$750</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="club" id="club" aria-labelledby="club-title">
+    <div class="rv club-box">
+      <div class="club-copy">
+        <p class="eye">Wine club</p>
+        <h2 id="club-title">The Alder Society</h2>
+        <p>Six bottles, twice a year, chosen by our winemaker, with first access to every small-lot release and a seat at the harvest lunch.</p>
+      </div>
+      <div class="club-act">
+        <button type="button" class="gbtn" data-chat-note aria-controls="club-note" aria-expanded="false">Join the society</button>
+        <p class="chat-note" id="club-note" hidden>Message us in the chat, bottom right.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer" id="footer">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <p class="foot-mark">ALDERMOOR</p>
+      <p>Estate-grown wines from the Adelaide Hills, South Australia, delivered across Hong Kong.</p>
+      <p><a class="line-link" href="https://www.johncrm.com/">Built with John CRM</a></p>
+    </div>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="#wines">Wines</a><a href="#cellar">Full cellar</a><a href="#estate">Estate</a><a href="#visit">Visit</a><a href="#club">Wine club</a>
+    </nav>
+    <div class="foot-hours"><span class="foot-hi">Cellar door</span><br>Thursday to Monday<br>11am to 5pm<br>hello@aldermoor.example</div>
+    <form class="foot-form" data-newsletter novalidate>
+      <label for="news-email">Release notes by email</label>
+      <div class="foot-form-row">
+        <input id="news-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="news-msg">
+        <button type="submit" class="gbtn">Join</button>
+      </div>
+      <p class="form-msg" id="news-msg" role="status"></p>
+    </form>
+  </div>
+  <div class="wrap foot-legal">
+    <p>Demo store. No payment is taken and no orders are shipped.</p>
+    <p class="law">Under the law of Hong Kong, intoxicating liquor must not be sold or supplied to a minor in the course of business.<br><span lang="zh-HK">根據香港法律，不得在業務過程中，向未成年人售賣或供應令人醺醉的酒類。</span></p>
+    <p>© 2026 Aldermoor Estate. Please enjoy our wines responsibly.</p>
+  </div>
+</footer>
+<noscript><p class="noscript">The shop needs JavaScript to show the wines and take orders.</p></noscript>
+</div>
+
+<!-- Wine detail -->
+<dialog class="dlg wine-dlg" id="wine-dialog" aria-labelledby="wd-title">
+  <div class="wine-dlg-in" data-wine-detail></div>
+</dialog>
+
+<!-- Cart -->
+<dialog class="dlg drawer" id="cart" aria-labelledby="cart-title">
+  <div class="drawer-in">
+    <div class="dlg-head">
+      <h2 id="cart-title">Your cart</h2>
+      <button type="button" class="dlg-close" data-close>Close</button>
+    </div>
+    <div class="cart-lines" data-cart-lines></div>
+    <div class="cart-foot" data-cart-foot>
+      <p class="cart-progress" data-cart-progress></p>
+      <div class="sum-row"><span>Subtotal</span><span data-cart-subtotal>HK$0</span></div>
+      <p class="small">Delivery is chosen at checkout.</p>
+      <button type="button" class="gbtn gbtn-solid gbtn-block" data-start-checkout>Checkout</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Checkout: three steps, then a confirmation. Nothing typed here is stored or sent. -->
+<dialog class="dlg checkout" id="checkout" aria-labelledby="co-title">
+  <form class="co" id="co-form" novalidate>
+    <div class="dlg-head">
+      <div>
+        <p class="eye" data-co-step-label>Step 1 of 3</p>
+        <h2 id="co-title" tabindex="-1">Checkout</h2>
+      </div>
+      <button type="button" class="dlg-close" data-close>Close</button>
+    </div>
+    <ol class="steps" data-co-steps>
+      <li data-step-dot="1">Details</li>
+      <li data-step-dot="2">Delivery</li>
+      <li data-step-dot="3">Review</li>
+    </ol>
+
+    <div class="co-step" data-step="1">
+      <div class="field">
+        <label for="co-name">Full name</label>
+        <input id="co-name" name="name" autocomplete="name" maxlength="80" required aria-describedby="co-name-err">
+        <p class="err" id="co-name-err"></p>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="co-email">Email</label>
+          <input id="co-email" name="email" type="email" autocomplete="email" maxlength="120" required aria-describedby="co-email-err">
+          <p class="err" id="co-email-err"></p>
+        </div>
+        <div class="field">
+          <label for="co-phone">Phone</label>
+          <input id="co-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="9123 4567" required aria-describedby="co-phone-err">
+          <p class="err" id="co-phone-err"></p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="co-addr1">Flat, floor and building</label>
+        <input id="co-addr1" name="address1" autocomplete="address-line1" maxlength="120" required aria-describedby="co-addr1-err">
+        <p class="err" id="co-addr1-err"></p>
+      </div>
+      <div class="field">
+        <label for="co-addr2">Street <span class="opt">(optional)</span></label>
+        <input id="co-addr2" name="address2" autocomplete="address-line2" maxlength="120">
+      </div>
+      <div class="field">
+        <label for="co-district">District</label>
+        <select id="co-district" name="district" required aria-describedby="co-district-err" data-districts>
+          <option value="">Choose a district</option>
+        </select>
+        <p class="err" id="co-district-err"></p>
+      </div>
+      <div class="co-actions">
+        <button type="submit" class="gbtn gbtn-solid">Continue to delivery</button>
+      </div>
+    </div>
+
+    <div class="co-step" data-step="2" hidden>
+      <fieldset class="ship">
+        <legend data-ship-legend>Delivery</legend>
+        <div class="ship-options" data-ship-options></div>
+      </fieldset>
+      <p class="small" data-ship-note></p>
+      <div class="co-actions">
+        <button type="button" class="gbtn" data-co-back>Back</button>
+        <button type="submit" class="gbtn gbtn-solid">Continue to review</button>
+      </div>
+    </div>
+
+    <div class="co-step" data-step="3" hidden>
+      <div class="review" data-review></div>
+      <div class="field check">
+        <input id="co-age" name="age" type="checkbox" required aria-describedby="co-age-err">
+        <label for="co-age">I confirm I am 18 or over.</label>
+        <p class="err" id="co-age-err"></p>
+      </div>
+      <p class="demo-pay">Demo store: no payment is taken.</p>
+      <div class="co-actions">
+        <button type="button" class="gbtn" data-co-back>Back</button>
+        <button type="submit" class="gbtn gbtn-solid">Place order</button>
+      </div>
+    </div>
+
+    <div class="co-step" data-step="done" hidden>
+      <div data-confirmation></div>
+      <div class="co-actions">
+        <button type="button" class="gbtn gbtn-solid" data-close>Back to the wines</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" role="status" aria-live="polite" data-toast hidden>
+  <span data-toast-text></span>
+  <button type="button" class="toast-btn" data-open-cart>View cart</button>
+</div>
+</body>
+</html>
