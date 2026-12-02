@@ -3,7 +3,7 @@
  * drawer and the three-step checkout. Only the cart is saved (localStorage);
  * what people type at checkout is never stored or sent. Demo store: nothing is charged.
  */
-import { STYLES, WINES, fullName, wineById } from "./wines.js";
+import { STYLES, WINES, fullName, wineById, wineIdFromSearch } from "./wines.js";
 import { initDistrictPicker } from "./district-picker.js";
 import {
   DISTRICTS, MAX_PER_WINE, REGIONS, bottleCount, bottlesToFreeDelivery, clampQty, districtById,
@@ -140,7 +140,7 @@ function add(id, qty) {
 function renderFeatured() {
   const host = $("[data-featured]");
   host.innerHTML = WINES.filter(w => w.featured).map(w =>
-    '<article class="card rv">' +
+    '<article class="card rv" data-card="' + w.id + '">' +
       '<button type="button" class="zoom card-photo" data-open-wine="' + w.id + '" aria-label="View ' + esc(fullName(w)) + '">' +
         '<img src="' + esc(w.card.src) + '" width="1024" height="1280" loading="lazy" decoding="async" alt="' + esc(w.card.alt) + '">' +
       "</button>" +
@@ -178,9 +178,22 @@ function renderCellar() {
 
 /* ---------- Wine detail dialog ---------- */
 
-export function openWine(id) {
+let openWineId = null;
+
+function syncWineUrl(id) {
+  try {
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set("wine", id);
+    else url.searchParams.delete("wine");
+    const next = url.pathname + url.search + url.hash;
+    const current = window.location.pathname + window.location.search + window.location.hash;
+    if (next !== current) history.replaceState(null, "", next);
+  } catch (e) { /* restricted history (e.g. opaque origin) */ }
+}
+
+export function openWine(id, options = {}) {
   const wine = wineById(id);
-  if (!wine) return;
+  if (!wine) return false;
   const dialog = $("#wine-dialog");
   const media = wine.card
     ? '<img src="' + esc(wine.card.src) + '" width="1024" height="1280" alt="' + esc(wine.card.alt) + '">'
@@ -203,7 +216,18 @@ export function openWine(id) {
         '<button type="button" class="gbtn gbtn-solid" data-add="' + wine.id + '" data-add-qty data-add-close>Add to cart</button>' +
       "</div>" +
     "</div>";
+  openWineId = wine.id;
+  if (options.syncUrl !== false) syncWineUrl(wine.id);
   openDialog(dialog, $("#wd-title", dialog));
+  return true;
+}
+
+export function openWineFromUrl() {
+  const id = wineIdFromSearch(window.location.search);
+  if (!id) return false;
+  const target = $('[data-card="' + id + '"]') || $('[data-row="' + id + '"]');
+  if (target) target.scrollIntoView({ behavior: "instant", block: "center" });
+  return openWine(id, { syncUrl: false });
 }
 
 /* ---------- Cart drawer ---------- */
@@ -514,7 +538,21 @@ export function initShop() {
     const dialog = document.getElementById(id);
     dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
   }
+  $("#wine-dialog").addEventListener("close", () => {
+    if (openWineId) {
+      openWineId = null;
+      syncWineUrl(null);
+    }
+  });
   for (const dialog of $$("dialog.dlg")) dialog.addEventListener("close", afterDialogClose);
+
+  window.addEventListener("popstate", () => {
+    if (document.documentElement.classList.contains("age-pending")) return;
+    const id = wineIdFromSearch(window.location.search);
+    const dialog = $("#wine-dialog");
+    if (id) openWine(id, { syncUrl: false });
+    else if (dialog.open) dialog.close();
+  });
 
   const f = form();
   f.addEventListener("submit", onCheckoutSubmit);

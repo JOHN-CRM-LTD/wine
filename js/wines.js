@@ -124,6 +124,15 @@ export function wineById(id) {
   return BY_ID.get(id) || null;
 }
 
+/** Resolves a valid wine id from a URL search string such as "?wine=brut-rose-2019". */
+export function wineIdFromSearch(search) {
+  if (typeof search !== "string" || !search) return null;
+  const raw = new URLSearchParams(search).get("wine");
+  if (!raw) return null;
+  const id = raw.trim().toLowerCase();
+  return BY_ID.has(id) ? id : null;
+}
+
 /** "2019 Brut Rosé" */
 export function fullName(wine) {
   return wine.vintage + " " + wine.name;

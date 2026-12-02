@@ -379,17 +379,21 @@ dialog.checkout { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh
 }
 
 /* The rail belongs to the stationary frame; its thumb follows the native scrollport. */
-.scroll-rail { position: absolute; z-index: 6; inset: 3px 0 3px auto; width: 14px; pointer-events: none; }
+.scroll-rail { position: absolute; z-index: 6; inset: 4px 0 4px auto; width: 16px; pointer-events: none; }
 .scroll-rail.page-rail { position: fixed; z-index: 950; }
 html:is(.age-pending, :has(dialog[open])) .page-rail { visibility: hidden; }
-.scroll-thumb { position: absolute; inset: 0 0 auto; pointer-events: auto; touch-action: none; user-select: none; cursor: default; }
-.scroll-thumb::after { content: ""; position: absolute; inset: 0 3px 0 auto; width: 5px; background: var(--gold-line); opacity: 0; }
-.scroll-rail.is-scrolling .scroll-thumb::after { opacity: .8; }
-@media not (forced-colors: active) {
-  .has-scroll-rail { scrollbar-width: none; }
-  .has-scroll-rail::-webkit-scrollbar { display: none; }
-}
+.scroll-thumb { position: absolute; inset: 0 0 auto; pointer-events: none; touch-action: none; user-select: none; cursor: grab; }
+.scroll-rail:is(.is-visible, .is-dragging) .scroll-thumb { pointer-events: auto; }
+.scroll-rail.is-dragging .scroll-thumb { cursor: grabbing; }
+.scroll-thumb::after { content: ""; position: absolute; inset: 0 3px 0 auto; width: 6px; border-radius: 0; background: var(--gold-line); opacity: 0; }
+.scroll-rail.is-visible .scroll-thumb::after { opacity: .78; }
+.scroll-rail.is-visible .scroll-thumb:hover::after,
+.scroll-rail.is-dragging .scroll-thumb::after { background: var(--gold); opacity: 1; }
+html.js, .has-scroll-rail { scrollbar-width: none; }
+html.js::-webkit-scrollbar, .has-scroll-rail::-webkit-scrollbar { display: none; }
 @media (forced-colors: active) {
+  html.js, .has-scroll-rail { scrollbar-width: auto; }
+  html.js::-webkit-scrollbar, .has-scroll-rail::-webkit-scrollbar { display: revert; }
   .scroll-rail { display: none; }
   #district-trigger:focus-visible { outline: 2px solid Highlight; }
   #district-options [role="option"].is-active { outline: 2px solid Highlight; outline-offset: -2px; }
@@ -401,8 +405,8 @@ html:is(.age-pending, :has(dialog[open])) .page-rail { visibility: hidden; }
   @starting-style {
     .district-popup:not([inert]) { opacity: 0; transform: translateY(var(--entry-shift)); }
   }
-  .scroll-thumb::after { transition: opacity 160ms ease; }
-  .is-scrolling .scroll-thumb::after { transition-duration: 65ms; }
+  .scroll-thumb::after { transition: opacity 280ms ease, background-color 150ms ease; }
+  .scroll-rail:is(.is-visible, .is-dragging) .scroll-thumb::after { transition-duration: 80ms, 150ms; }
 }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
 .err { font-size: 13px; color: var(--error); }

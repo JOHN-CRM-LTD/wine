@@ -4,7 +4,7 @@
  */
 import { WINES, fullName } from "./wines.js";
 import { formatHKD } from "./pricing.js";
-import { initShop, openWine } from "./shop.js";
+import { initShop, openWine, openWineFromUrl } from "./shop.js";
 import { initScrollbars } from "./scrollbars.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -15,11 +15,11 @@ const AGE_KEY = "aldermoor.age";
 
 /* ---------- Over-18 check ---------- */
 
-function initAgeGate() {
+function initAgeGate(onEnter) {
   const root = document.documentElement;
   const gate = $("#age");
   const page = $("#page");
-  if (!root.classList.contains("age-pending")) { gate.remove(); return; }
+  if (!root.classList.contains("age-pending")) { gate.remove(); return false; }
 
   page.inert = true;
   const views = { ask: $('[data-age-view="ask"]', gate), no: $('[data-age-view="no"]', gate) };
@@ -40,6 +40,7 @@ function initAgeGate() {
         root.classList.remove("age-pending");
         page.inert = false;
         gate.remove();
+        if (onEnter && onEnter()) return;
         const title = $("#hero-title");
         title.tabIndex = -1;
         title.focus({ preventScroll: true });
@@ -56,6 +57,7 @@ function initAgeGate() {
   });
 
   $('[data-age="yes"]', gate).focus();
+  return true;
 }
 
 /* ---------- Header: fixed bar after the hero, mobile menu ---------- */
@@ -185,9 +187,10 @@ function initDemoForms() {
   });
 }
 
-initAgeGate();
+const agePending = initAgeGate(() => openWineFromUrl());
 initHeader();
 initHero();
 initShop();
 initDemoForms();
 initScrollbars();
+if (!agePending) openWineFromUrl();

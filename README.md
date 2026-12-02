@@ -19,11 +19,14 @@ The shop is a **demo store**:
   - estate, cellar door, wine club and footer;
   - the dialogs for wine detail, cart and checkout.
 - `css/style.css`: the design's colours, type and layout, local font declarations and all motion. Motion runs only under `prefers-reduced-motion: no-preference`.
-- `js/wines.js`: the catalogue. It is the one place to add a wine, change a price or retire a wine. A retired wine is dropped from carts on their next visit.
+- `js/wines.js`: the catalogue and `?wine=<id>` URL query resolver (`wineIdFromSearch`). It is the one place to add a wine, change a price or retire a wine. A retired wine is dropped from carts on their next visit.
 - `js/pricing.js`: money, delivery and phone rules, with no DOM.
-- `js/shop.js`: the cart, wine detail, cart drawer and three-step checkout.
-- `js/main.js`: the over-18 check, the header and mobile menu, the hero wine picker and the two demo-only forms. The soft glint on each hero bottle's shoulder is placed by `hero.glint` in `js/wines.js` and drawn in CSS (`.hph-glint`).
+- `js/shop.js`: the cart, wine detail (including `?wine=<id>` deep-linking and URL sync), cart drawer and three-step checkout.
+- `js/district-picker.js`: custom listbox presentation layered over the checkout district `<select>`.
+- `js/scrollbars.js`: custom auto-hiding rectangular overlay scrollbars for the page and modal scrollports.
+- `js/main.js`: the over-18 check (preserving `?wine=<id>` deep links until the visitor confirms 18+), the header and mobile menu, the hero wine picker and the two demo-only forms. The soft glint on each hero bottle's shoulder is placed by `hero.glint` in `js/wines.js` and drawn in CSS (`.hph-glint`).
 - `tests/pricing.test.mjs`: tests for the delivery rules, totals, phone numbers and catalogue. No dependencies.
+- `tests/scrollbars.test.mjs`: tests for custom scrollbar thumb geometry and overscroll clamping. No dependencies.
 - `images/`: the supplied photographs, plus `age-gate.webp`, the backdrop of the over-18 check.
 - `fonts/`: Cormorant Garamond and Jost, latin woff2 from Fontsource 5.3.0 (SIL Open Font License).
 
@@ -65,6 +68,8 @@ node --check js/main.js
 node --check js/shop.js
 node --check js/pricing.js
 node --check js/wines.js
+node --check js/scrollbars.js
+node --check js/district-picker.js
 node --test "tests/*.test.mjs"
 ```
 
@@ -91,10 +96,12 @@ https://john-crm-ltd.github.io/wine/.
 The page loads the official JohnCRM widget from `https://app.johncrm.com/widget/chat.js`, asynchronously, at the end of `index.html`.
 
 Its public site key belongs to the **Wine Demo** workspace (`ORG-ZG7XRG0V`, Demo plan, Hong Kong time) in production JohnCRM:
-- The chat title is Aldermoor, with the dark theme and gold brand colour `#c9a45c`.
+- The chat title is Aldermoor, with the dark theme, gold brand colour `#c9a45c`, and a custom Aldermoor Estate greeting message.
 - WebChat is enabled.
-- Automatic AI replies are **off**.
-- Knowledge Base setup is deferred.
+- Workspace-level automatic AI replies (`AI replies` in Global Admin) are currently **off** on `ORG-ZG7XRG0V` — once a Global Admin enables them, the AI will answer visitors using the configured Writing Style and Knowledge Base.
+- AI Behaviour Writing Style is tailored for Aldermoor Estate (Hong Kong English, HK$ pricing, direct `https://wine.johncrm.com/?wine=<id>` links).
+- Knowledge Base (`Everyone`) holds 6 structured notes covering direct wine links, tasting notes for all 8 wines, Hong Kong delivery rules, cellar door tastings, The Alder Society wine club, and the estate story.
+- Inline bottle photos in AI replies and clickable quick-reply starter pills require a Global Admin to enable `Custom → Menu items` (or `Retail / Shop Inventory`) and `Custom → Webchat Bubbles` on `ORG-ZG7XRG0V`.
 
 Manage the widget under Wine Demo → Configurations → WebChat at https://app.johncrm.com/. Staff answer visitor conversations under WebChat.
 

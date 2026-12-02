@@ -5,7 +5,7 @@ import {
   DISTRICTS, MAX_PER_WINE, bottleCount, bottlesToFreeDelivery, clampQty, formatHKD,
   formatHKPhone, hkPhone, orderTotal, shippingOptions, subtotal
 } from "../js/pricing.js";
-import { WINES, wineById } from "../js/wines.js";
+import { WINES, wineById, wineIdFromSearch } from "../js/wines.js";
 
 const byId = (options, id) => options.find(o => o.id === id);
 
@@ -77,4 +77,15 @@ test("the catalogue is consistent", () => {
     if (w.featured) assert.ok(w.hero && w.card && w.heroNotes, w.id);
   }
   assert.equal(WINES.filter(w => w.featured).length, 3);
+});
+
+test("wine deep-link query parameter resolves valid wine ids only", () => {
+  for (const w of WINES) {
+    assert.equal(wineIdFromSearch("?wine=" + w.id), w.id);
+  }
+  assert.equal(wineIdFromSearch("?utm_source=webchat&wine=BRUT-ROSE-2019 "), "brut-rose-2019");
+  assert.equal(wineIdFromSearch("?wine=does-not-exist"), null);
+  assert.equal(wineIdFromSearch("?wine="), null);
+  assert.equal(wineIdFromSearch(""), null);
+  assert.equal(wineIdFromSearch(null), null);
 });
