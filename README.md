@@ -76,25 +76,15 @@ Then preview desktop, tablet and mobile widths and walk through these:
 
 ## Publishing
 
-GitHub Pages publishes the root of `main` in `JOHN-CRM-LTD/wine`.
-Review changes, stage the intended paths, commit and push `main`.
+Cloudflare Pages serves the demo at https://wine.johncrm.com/. The
+`wine-johncrm` project automatically deploys each push to `main` in
+`JOHN-CRM-LTD/wine`. The build runs the shop tests and copies `index.html`,
+`css/`, `fonts/`, `images/` and `js/` into the published `dist/` directory.
+If you add a new top-level page or asset directory, include it in the Pages build command.
 
-Keep these files at the root:
-- `.nojekyll`, so the files are served unchanged;
-- `CNAME`, containing `wine.johncrm.com`.
-
-HTTPS is enforced in the Pages settings.
-
-DNS is a DNS-only Cloudflare CNAME, `wine` → `john-crm-ltd.github.io`. Website updates need no DNS change.
-
-**Temporary, since 2 December 2026.** The Cloudflare record has not been added yet, so the custom domain is off and the site is served at https://john-crm-ltd.github.io/wine/.
-
-When the record exists, switch back:
-1. Add a root `CNAME` file containing `wine.johncrm.com`, then commit and push it.
-2. Set the custom domain in the Pages settings (`PUT /repos/JOHN-CRM-LTD/wine/pages {"cname":"wine.johncrm.com"}`).
-3. Once GitHub has issued the certificate, enforce HTTPS.
-
-The GitHub address then redirects to wine.johncrm.com.
+Cloudflare manages HTTPS and the `wine` CNAME pointing to
+`wine-johncrm.pages.dev`. GitHub Pages also publishes the original demo at
+https://john-crm-ltd.github.io/wine/.
 
 ## JohnCRM website chat
 
