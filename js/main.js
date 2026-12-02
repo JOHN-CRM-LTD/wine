@@ -1,6 +1,6 @@
 /*
  * Page behaviour: the over-18 check, the header and mobile menu, the hero wine
- * picker, the drifting gold flecks and the two demo-only forms. The shop is in shop.js.
+ * picker and the two demo-only forms. The shop is in shop.js.
  */
 import { WINES, fullName } from "./wines.js";
 import { formatHKD } from "./pricing.js";
@@ -148,19 +148,6 @@ function initHero() {
   });
   shop.addEventListener("click", () => openWine(featured[current].id));
   pick(0);
-
-  // Gold flecks drifting up through the right of the hero (positions from the design).
-  const flecks = $(".flecks");
-  for (let i = 0; i < 16; i++) {
-    const size = 2 + (i % 3);
-    const fl = document.createElement("span");
-    fl.className = "fl";
-    fl.style.cssText =
-      "left:" + (34 + ((i * 97) % 100) * 0.32) + "%;top:" + (30 + ((i * 53 + 11) % 100) * 0.6) + "%;" +
-      "width:" + size + "px;height:" + size + "px;" +
-      "animation-delay:-" + ((i * 1.3) % 11) + "s;animation-duration:" + (9 + (i % 5)) + "s";
-    flecks.appendChild(fl);
-  }
 }
 
 /* ---------- Demo-only actions ---------- */

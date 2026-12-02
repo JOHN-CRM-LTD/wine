@@ -119,8 +119,9 @@ button { font: inherit; color: inherit; }
 }
 .hph-zoom img.is-on { opacity: 1; }
 .hph-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,9,8,.82), rgba(8,9,8,.1) 38%, rgba(8,9,8,.1) 62%, rgba(8,9,8,.8)), linear-gradient(180deg, rgba(8,9,8,.55), transparent 22%, transparent 90%, var(--ink)); }
-.flecks { position: absolute; inset: 0; pointer-events: none; }
-.fl { position: absolute; border-radius: 50%; background: #ecd592; opacity: .45; }
+/* Warm light behind the bottle; it slowly brightens and dims under motion. */
+.hph-glow { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: .8;
+  background: radial-gradient(ellipse 24% 50% at 50% 50%, rgba(232,164,86,.42), rgba(232,164,86,.16) 45%, transparent 78%); }
 .hgrid { position: relative; z-index: 2; flex: 1; display: flex; justify-content: space-between; gap: 40px; padding: 150px var(--pad) 72px; }
 .hero-left { flex: 0 1 400px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
 .hero-intro .eye { margin-bottom: 22px; }
@@ -375,7 +376,7 @@ dialog.checkout { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh
 /* Motion, only for people who have not asked for less */
 @keyframes in { from { opacity: 0; transform: translateY(28px); } }
 @keyframes kb { to { transform: scale(1.03); } }
-@keyframes drift { to { transform: translateY(-140px); opacity: 0; } }
+@keyframes glow { from { opacity: .35; } to { opacity: 1; } }
 @keyframes rise { from { opacity: 0; transform: translateY(40px); } }
 @keyframes drop { from { transform: translateY(-100%); } }
 @keyframes slide { from { transform: translateX(100%); } }
@@ -390,7 +391,7 @@ dialog.checkout { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh
   html.age-pending .top > .mark, html.age-pending .top-actions, html.age-pending .hero-intro,
   html.age-pending .side, html.age-pending .hero-right { animation-play-state: paused; }
   .hph-zoom { animation: kb 20s ease-in-out infinite alternate; }
-  .fl { animation: drift 11s linear infinite; }
+  .hph-glow { animation: glow 5s ease-in-out infinite alternate; }
   .top.is-fixed { animation: drop .45s cubic-bezier(.2,.7,.2,1); }
   .top.is-fixed > .mark, .top.is-fixed .top-actions { animation: none; }
   .mnav:not([hidden]) { animation: in .5s both; }
