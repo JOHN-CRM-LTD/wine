@@ -30,24 +30,26 @@
 <div class="age" id="age" role="dialog" aria-modal="true" aria-labelledby="age-title" aria-describedby="age-text">
   <img class="age-bg" src="images/age-gate.webp" width="2000" height="1308" alt="" decoding="async">
   <div class="age-shade" aria-hidden="true"></div>
-  <div class="age-panel">
-    <p class="mark mark-center" aria-label="Aldermoor Estate, established 1974"><span class="mark-name">ALDERMOOR</span><span class="mark-sub">ESTATE · EST. 1974</span></p>
-    <div class="age-ask" data-age-view="ask">
-      <p class="eye">Welcome</p>
-      <h2 id="age-title" tabindex="-1">Are you 18 or over?</h2>
-      <p id="age-text" class="age-text">You must be of legal drinking age to enter.</p>
-      <div class="age-actions">
-        <button type="button" class="gbtn gbtn-solid" data-age="yes">Yes, I'm 18 or over</button>
-        <button type="button" class="gbtn" data-age="no">No</button>
+  <div class="age-scroll" data-scrollport>
+    <div class="age-panel">
+      <p class="mark mark-center" aria-label="Aldermoor Estate, established 1974"><span class="mark-name">ALDERMOOR</span><span class="mark-sub">ESTATE · EST. 1974</span></p>
+      <div class="age-ask" data-age-view="ask">
+        <p class="eye">Welcome</p>
+        <h2 id="age-title" tabindex="-1">Are you 18 or over?</h2>
+        <p id="age-text" class="age-text">You must be of legal drinking age to enter.</p>
+        <div class="age-actions">
+          <button type="button" class="gbtn gbtn-solid" data-age="yes">Yes, I'm 18 or over</button>
+          <button type="button" class="gbtn" data-age="no">No</button>
+        </div>
       </div>
-    </div>
-    <div class="age-ask" data-age-view="no" hidden>
-      <h2 id="age-no-title" tabindex="-1">Sorry, you must be 18 or over to visit this site.</h2>
-      <div class="age-actions">
-        <button type="button" class="gbtn" data-age="back">Back</button>
+      <div class="age-ask" data-age-view="no" hidden>
+        <h2 id="age-no-title" tabindex="-1">Sorry, you must be 18 or over to visit this site.</h2>
+        <div class="age-actions">
+          <button type="button" class="gbtn" data-age="back">Back</button>
+        </div>
       </div>
+      <p class="law">Under the law of Hong Kong, intoxicating liquor must not be sold or supplied to a minor in the course of business.<br><span lang="zh-HK">根據香港法律，不得在業務過程中，向未成年人售賣或供應令人醺醉的酒類。</span></p>
     </div>
-    <p class="law">Under the law of Hong Kong, intoxicating liquor must not be sold or supplied to a minor in the course of business.<br><span lang="zh-HK">根據香港法律，不得在業務過程中，向未成年人售賣或供應令人醺醉的酒類。</span></p>
   </div>
 </div>
 
@@ -215,17 +217,17 @@
 
 <!-- Wine detail -->
 <dialog class="dlg wine-dlg" id="wine-dialog" aria-labelledby="wd-title">
-  <div class="wine-dlg-in" data-wine-detail></div>
+  <div class="dialog-scroll" data-scrollport><div class="wine-dlg-in" data-wine-detail></div></div>
 </dialog>
 
 <!-- Cart -->
 <dialog class="dlg drawer" id="cart" aria-labelledby="cart-title">
-  <div class="drawer-in">
+  <div class="drawer-in" data-scrollport>
     <div class="dlg-head">
       <h2 id="cart-title">Your cart</h2>
       <button type="button" class="dlg-close" data-close>Close</button>
     </div>
-    <div class="cart-lines" data-cart-lines></div>
+    <div class="cart-scroll-frame"><div class="cart-lines" data-cart-lines data-scrollport></div></div>
     <div class="cart-foot" data-cart-foot>
       <p class="cart-progress" data-cart-progress></p>
       <div class="sum-row"><span>Subtotal</span><span data-cart-subtotal>HK$0</span></div>
@@ -237,7 +239,7 @@
 
 <!-- Checkout: three steps, then a confirmation. Nothing typed here is stored or sent. -->
 <dialog class="dlg checkout" id="checkout" aria-labelledby="co-title">
-  <form class="co" id="co-form" novalidate>
+  <form class="co dialog-scroll" id="co-form" data-scrollport novalidate>
     <div class="dlg-head">
       <div>
         <p class="eye" data-co-step-label>Step 1 of 3</p>
@@ -279,10 +281,18 @@
         <input id="co-addr2" name="address2" autocomplete="address-line2" maxlength="120">
       </div>
       <div class="field">
-        <label for="co-district">District</label>
-        <select id="co-district" name="district" required aria-describedby="co-district-err" data-districts>
-          <option value="">Choose a district</option>
-        </select>
+        <label id="co-district-label" for="co-district">District</label>
+        <div class="district-picker">
+          <select id="co-district" name="district" required aria-describedby="co-district-err" data-districts>
+            <option value="">Choose a district</option>
+          </select>
+          <button type="button" id="district-trigger" role="combobox" aria-expanded="false"
+                  aria-controls="district-options" aria-labelledby="co-district-label"
+                  aria-required="true" aria-describedby="co-district-err" hidden>Choose a district</button>
+          <div class="district-popup" inert>
+            <div id="district-options" role="listbox" tabindex="-1" aria-labelledby="co-district-label" data-scrollport></div>
+          </div>
+        </div>
         <p class="err" id="co-district-err"></p>
       </div>
       <div class="co-actions">

@@ -5,6 +5,7 @@
 import { WINES, fullName } from "./wines.js";
 import { formatHKD } from "./pricing.js";
 import { initShop, openWine } from "./shop.js";
+import { initScrollbars } from "./scrollbars.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -189,3 +190,4 @@ initHeader();
 initHero();
 initShop();
 initDemoForms();
+initScrollbars();

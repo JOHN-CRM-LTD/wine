@@ -4,6 +4,7 @@
  * what people type at checkout is never stored or sent. Demo store: nothing is charged.
  */
 import { STYLES, WINES, fullName, wineById } from "./wines.js";
+import { initDistrictPicker } from "./district-picker.js";
 import {
   DISTRICTS, MAX_PER_WINE, REGIONS, bottleCount, bottlesToFreeDelivery, clampQty, districtById,
   formatHKD, formatHKPhone, hkPhone, orderTotal, shippingOptions, subtotal
@@ -278,12 +279,18 @@ function fillDistricts() {
       DISTRICTS.filter(d => d.region === region).map(d => '<option value="' + d.id + '">' + esc(d.name) + "</option>").join("") +
     "</optgroup>"
   ).join(""));
+  initDistrictPicker(select);
+}
+
+function fieldControl(input) {
+  return input.name === "district" && input.hidden ? $("#district-trigger") : input;
 }
 
 function setError(field, message) {
   const input = form().elements[field];
   const err = document.getElementById(input.id + "-err");
-  if (message) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+  const control = fieldControl(input);
+  if (message) control.setAttribute("aria-invalid", "true"); else control.removeAttribute("aria-invalid");
   if (err) err.textContent = message || "";
 }
 
@@ -314,7 +321,7 @@ function validateDetails() {
     setError(key, bad[key] ? FIELD_MESSAGES[key] : "");
     if (bad[key] && !first) first = f[key];
   }
-  if (first) first.focus();
+  if (first) fieldControl(first).focus();
   return !first;
 }
 
