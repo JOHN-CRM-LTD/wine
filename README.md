@@ -19,14 +19,14 @@ The shop is a **demo store**:
   - estate, cellar door, wine club and footer;
   - the dialogs for wine detail, cart and checkout.
 - `css/style.css`: the design's colours, type and layout, local font declarations and all motion. Motion runs only under `prefers-reduced-motion: no-preference`.
-- `js/wines.js`: the catalogue and `?wine=<id>` URL query resolver (`wineIdFromSearch`). It is the one place to add a wine, change a price or retire a wine. A retired wine is dropped from carts on their next visit.
+- `js/wines.js`: the bundled fallback catalogue, active live catalogue store (`getWines()`, `getStyles()`, `applyLiveCatalogue()`), and `?wine=<id>` URL query resolver (`wineIdFromSearch`).
+- `js/live-catalogue.js`: optional live catalogue sync from JohnCRM (`Custom → Menu items` + `Custom → Website menu`), mirroring Italia's feed poller (ETag `no-cache` on load, tab return, and every 60 seconds, with `?feed=<url>` override on localhost / `127.0.0.1`).
 - `js/pricing.js`: money, delivery and phone rules, with no DOM.
-- `js/shop.js`: the cart, wine detail (including `?wine=<id>` deep-linking and URL sync), cart drawer and three-step checkout.
+- `js/shop.js`: the cart, release cards, full cellar, multi-photo wine detail dialog (including `?wine=<id>` deep-linking, sold-out states, and live refresh), cart drawer and three-step checkout.
 - `js/district-picker.js`: custom listbox presentation layered over the checkout district `<select>`.
 - `js/scrollbars.js`: custom auto-hiding rectangular overlay scrollbars for the page and modal scrollports.
-- `js/main.js`: the over-18 check (preserving `?wine=<id>` deep links until the visitor confirms 18+), the header and mobile menu, the hero wine picker and the two demo-only forms. The soft glint on each hero bottle's shoulder is placed by `hero.glint` in `js/wines.js` and drawn in CSS (`.hph-glint`).
-- `tests/pricing.test.mjs`: tests for the delivery rules, totals, phone numbers and catalogue. No dependencies.
-- `tests/scrollbars.test.mjs`: tests for custom scrollbar thumb geometry and overscroll clamping. No dependencies.
+- `js/main.js`: the over-18 check (preserving `?wine=<id>` deep links until the visitor confirms 18+), the header and mobile menu, the hero wine picker (with live price/note sync), live catalogue startup, and the two demo-only forms. The soft glint on each hero bottle's shoulder is placed by `hero.glint` in `js/wines.js` and drawn in CSS (`.hph-glint`).
+- `tests/pricing.test.mjs`, `tests/live-catalogue.test.mjs` and `tests/scrollbars.test.mjs`: tests for delivery rules, totals, phone numbers, catalogue, deep-linking, live JohnCRM feed mapping and scrollbars. No dependencies.
 - `images/`: the supplied photographs, plus `age-gate.webp`, the backdrop of the over-18 check.
 - `fonts/`: Cormorant Garamond and Jost, latin woff2 from Fontsource 5.3.0 (SIL Open Font License).
 
@@ -100,8 +100,9 @@ Its public site key belongs to the **Wine Demo** workspace (`ORG-ZG7XRG0V`, Demo
 - WebChat is enabled.
 - Workspace-level automatic AI replies (`AI replies` in Global Admin) are currently **off** on `ORG-ZG7XRG0V` — once a Global Admin enables them, the AI will answer visitors using the configured Writing Style and Knowledge Base.
 - AI Behaviour Writing Style is tailored for Aldermoor Estate (Hong Kong English, HK$ pricing, direct `https://wine.johncrm.com/?wine=<id>` links).
-- Knowledge Base (`Everyone`) holds 6 structured notes covering direct wine links, tasting notes for all 8 wines, Hong Kong delivery rules, cellar door tastings, The Alder Society wine club, and the estate story.
-- Inline bottle photos in AI replies and clickable quick-reply starter pills require a Global Admin to enable `Custom → Menu items` (or `Retail / Shop Inventory`) and `Custom → Webchat Bubbles` on `ORG-ZG7XRG0V`.
+- Knowledge Base (`Everyone`) holds 8 indexed items (34 chunks): 7 structured notes covering direct wine links, tasting notes for all 8 wines, food pairings & gift recommendations, Hong Kong delivery rules, cellar door tastings, The Alder Society wine club, and the estate story, plus a weekly website scrape of `https://wine.johncrm.com/`.
+- **Live wine photos & details from JohnCRM (Italia pattern)**: Once a Global Admin enables `Custom → Menu items` and `Custom → Website menu` on `ORG-ZG7XRG0V`, paste the published feed link (`https://app.johncrm.com/api/public/menus/wm_...`) into `<main id="main" data-menu-feed="...">` in `index.html`. Staff uploads (up to 5 photos per wine), prices, descriptions, categories, and sold-out flags then update the storefront live without redeploying and unlock inline bottle photos in WebChat replies. To test locally before publishing, open `http://127.0.0.1:5099/?feed=<feed-url>` (`?feed` is honoured on `localhost` / `127.0.0.1` only).
+- Clickable quick-reply starter pills beneath the greeting require a Global Admin to enable `Custom → Webchat Bubbles` on `ORG-ZG7XRG0V`.
 
 Manage the widget under Wine Demo → Configurations → WebChat at https://app.johncrm.com/. Staff answer visitor conversations under WebChat.
 

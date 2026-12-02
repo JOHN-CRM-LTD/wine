@@ -19,6 +19,7 @@
     if (!ok) root.classList.add("age-pending");
   })();
 </script>
+<link rel="preconnect" href="https://app.johncrm.com" crossorigin>
 <link rel="preload" href="fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jost-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="images/hero-rose.jpg" as="image" fetchpriority="high">
@@ -73,7 +74,8 @@
   </nav>
 </header>
 
-<main id="main">
+<!-- Set data-menu-feed to Wine Demo's JohnCRM Custom -> Website menu feed URL (https://app.johncrm.com/api/public/menus/wm_...) to live-sync wine photos, names, prices and descriptions. -->
+<main id="main" data-menu-feed="">
   <section class="hero" id="top" aria-labelledby="hero-title">
     <div class="hph">
       <div class="hph-zoom" data-hero-photos>
@@ -87,7 +89,6 @@
     <div class="hgrid">
       <div class="hero-left">
         <div class="hero-intro">
-          <p class="eye">Adelaide Hills · Small lot</p>
           <h1 id="hero-title">Patience,<br><em>bottled.</em></h1>
           <p class="lede">Estate-grown wines from a single hillside, made in small lots and released only when they are ready.</p>
         </div>
@@ -110,7 +111,6 @@
 
   <section class="intro">
     <div class="rv intro-quote">
-      <p class="eye">Since 1974</p>
       <p class="big-quote">One east-facing slope, three generations and half a century of doing things <em>the slow way.</em></p>
     </div>
     <div class="rv stats">
@@ -123,7 +123,7 @@
   <section class="wines" id="wines" aria-labelledby="wines-title">
     <div class="wrap">
       <div class="rv sec-head">
-        <div><p class="eye">The current release</p><h2 id="wines-title">Three wines, <em>no shortcuts</em></h2></div>
+        <h2 id="wines-title">Three wines, <em>no shortcuts</em></h2>
         <a class="line-link" href="#cellar">View the full cellar</a>
       </div>
       <div class="cards" data-featured></div>
@@ -133,7 +133,7 @@
   <section class="cellar" id="cellar" aria-labelledby="cellar-title">
     <div class="wrap">
       <div class="rv sec-head">
-        <div><p class="eye">The full cellar</p><h2 id="cellar-title">Everything we are <em>pouring now</em></h2></div>
+        <h2 id="cellar-title">Everything we are <em>pouring now</em></h2>
         <p class="sec-note">Delivered across Hong Kong. Free standard delivery on six bottles or more.</p>
       </div>
       <div class="cellar-groups" data-cellar></div>
@@ -144,7 +144,6 @@
     <div class="wrap split">
       <div class="zoom rv estate-photo"><img src="images/vineyard.jpg" width="1280" height="1024" loading="lazy" decoding="async" alt="Autumn vines on the Aldermoor hillside at sunrise, with mist in the valley"></div>
       <div class="rv estate-copy">
-        <p class="eye">The estate</p>
         <h2 id="estate-title">One hillside,<br>farmed <em>by hand.</em></h2>
         <p>The Marlowe family planted the first vines at Aldermoor in 1974, on a slope the neighbours said was too steep and too cold to bother with. Three generations on, the same hillside gives us everything we bottle.</p>
         <p>We pick by hand, ferment with wild yeasts and release each wine when it is ready, which is rarely when the calendar says it should be.</p>
@@ -157,7 +156,6 @@
     <div class="visit-shade" aria-hidden="true"></div>
     <div class="wrap visit-grid">
       <div class="rv visit-copy">
-        <p class="eye">Cellar door</p>
         <h2 id="visit-title">Come for a glass.<br><em>Stay for the light.</em></h2>
         <p>Open Thursday to Monday, 11am to 5pm. Tastings are hosted in the barrel hall and are by appointment.</p>
         <button type="button" class="gbtn" data-chat-note aria-controls="visit-note" aria-expanded="false">Book a tasting</button>
@@ -174,7 +172,6 @@
   <section class="club" id="club" aria-labelledby="club-title">
     <div class="rv club-box">
       <div class="club-copy">
-        <p class="eye">Wine club</p>
         <h2 id="club-title">The Alder Society</h2>
         <p>Six bottles, twice a year, chosen by our winemaker, with first access to every small-lot release and a seat at the harvest lunch.</p>
       </div>

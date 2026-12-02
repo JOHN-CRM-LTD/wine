@@ -3,7 +3,7 @@
  * drawer and the three-step checkout. Only the cart is saved (localStorage);
  * what people type at checkout is never stored or sent. Demo store: nothing is charged.
  */
-import { STYLES, WINES, fullName, wineById, wineIdFromSearch } from "./wines.js";
+import { getStyles, getWines, fullName, wineById, wineIdFromSearch } from "./wines.js";
 import { initDistrictPicker } from "./district-picker.js";
 import {
   DISTRICTS, MAX_PER_WINE, REGIONS, bottleCount, bottlesToFreeDelivery, clampQty, districtById,
@@ -15,7 +15,14 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 const esc = value => String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
-const spec = w => [w.abv + " alc", w.size, w.drink].join(" · ");
+const spec = w => [w.abv ? w.abv + " alc" : "", w.size, w.drink].filter(Boolean).join(" · ");
+const priceLabel = w => w.price != null ? formatHKD(w.price) : "Price on enquiry";
+const isBuyable = w => Boolean(w && w.price != null && !w.soldOut);
+const photosOf = w => {
+  if (Array.isArray(w.photos) && w.photos.length) return w.photos;
+  if (w.card && w.card.src) return [{ src: w.card.src, large: w.card.large || w.card.src, alt: w.card.alt || fullName(w) }];
+  return [];
+};
 
 /* ---------- Cart state ---------- */
 
@@ -27,7 +34,7 @@ function loadCart() {
     const raw = JSON.parse(localStorage.getItem(CART_KEY) || "null");
     if (raw && Array.isArray(raw.lines)) {
       for (const line of raw.lines) {
-        if (!line || !wineById(line.id)) continue; // a wine that is no longer listed is dropped
+        if (!line || !isBuyable(wineById(line.id))) continue; // a wine that is no longer listed or buyable is dropped
         const qty = clampQty((map.get(line.id) || 0) + clampQty(line.qty));
         if (qty > 0) map.set(line.id, qty);
       }
@@ -43,15 +50,29 @@ function saveCart() {
 }
 
 function cartLines() {
-  return Array.from(cart, ([id, qty]) => {
+  const lines = [];
+  for (const [id, qty] of cart) {
     const wine = wineById(id);
-    return { id, qty, wine, price: wine.price };
-  });
+    if (!isBuyable(wine)) continue;
+    lines.push({ id, qty, wine, price: wine.price });
+  }
+  return lines;
+}
+
+function reconcileCart() {
+  let changed = false;
+  for (const id of Array.from(cart.keys())) {
+    if (!isBuyable(wineById(id))) {
+      cart.delete(id);
+      changed = true;
+    }
+  }
+  if (changed) saveCart();
 }
 
 /** Adds bottles, capped at MAX_PER_WINE. Returns how many were actually added. */
 function addToCart(id, qty) {
-  if (!wineById(id)) return 0;
+  if (!isBuyable(wineById(id))) return 0;
   const before = cart.get(id) || 0;
   const after = clampQty(before + qty);
   if (after > 0) cart.set(id, after);
@@ -89,7 +110,7 @@ function bumpLocalStepper(stepper, delta) {
 
 function openDialog(dialog, focusTarget) {
   hideToast(true);
-  dialog.showModal();
+  if (!dialog.open) dialog.showModal();
   if (focusTarget) focusTarget.focus();
 }
 
@@ -130,6 +151,9 @@ function hideToast(force) {
 
 function add(id, qty) {
   const wine = wineById(id);
+  if (!wine) return;
+  if (wine.soldOut) { showToast(fullName(wine) + " is currently sold out."); return; }
+  if (wine.price == null) { showToast("Message us in the chat for pricing on " + fullName(wine) + "."); return; }
   const added = addToCart(id, qty);
   if (added > 0) showToast("Added " + plural(added, "bottle", "bottles") + " of " + fullName(wine) + ".");
   else showToast("You have the most we can send of " + fullName(wine) + ": " + MAX_PER_WINE + " bottles.");
@@ -139,39 +163,50 @@ function add(id, qty) {
 
 function renderFeatured() {
   const host = $("[data-featured]");
-  host.innerHTML = WINES.filter(w => w.featured).map(w =>
-    '<article class="card rv" data-card="' + w.id + '">' +
+  const featured = getWines().filter(w => w.featured && w.card);
+  host.innerHTML = featured.map(w => {
+    const specText = spec(w);
+    const buyable = isBuyable(w);
+    const ctaLabel = w.soldOut ? "Sold out" : w.price == null ? "Price on enquiry" : "Add to cart";
+    return '<article class="card rv' + (w.soldOut ? " is-sold-out" : "") + '" data-card="' + w.id + '">' +
       '<button type="button" class="zoom card-photo" data-open-wine="' + w.id + '" aria-label="View ' + esc(fullName(w)) + '">' +
         '<img src="' + esc(w.card.src) + '" width="1024" height="1280" loading="lazy" decoding="async" alt="' + esc(w.card.alt) + '">' +
       "</button>" +
-      '<div class="card-head"><h3><button type="button" class="link-btn" data-open-wine="' + w.id + '">' + esc(fullName(w)) + '</button></h3><span class="price">' + formatHKD(w.price) + "</span></div>" +
-      '<p class="card-line">' + esc(w.line) + "</p>" +
-      '<p class="card-notes">' + esc(w.notes) + "</p>" +
-      '<p class="card-spec">' + esc(spec(w)) + "</p>" +
-      '<button type="button" class="gbtn" data-add="' + w.id + '" aria-label="Add ' + esc(fullName(w)) + ' to cart">Add to cart</button>' +
-    "</article>"
-  ).join("");
+      '<div class="card-head"><h3><button type="button" class="link-btn" data-open-wine="' + w.id + '">' + esc(fullName(w)) + '</button></h3><span class="price">' + esc(priceLabel(w)) + "</span></div>" +
+      (w.soldOut ? '<p class="sold-tag">Sold out</p>' : "") +
+      (w.line ? '<p class="card-line">' + esc(w.line) + "</p>" : "") +
+      (w.notes ? '<p class="card-notes">' + esc(w.notes) + "</p>" : "") +
+      (specText ? '<p class="card-spec">' + esc(specText) + "</p>" : "") +
+      '<button type="button" class="gbtn" data-add="' + w.id + '"' + (buyable ? "" : " disabled") + ' aria-label="' + esc(ctaLabel + ": " + fullName(w)) + '">' + esc(ctaLabel) + "</button>" +
+    "</article>";
+  }).join("");
 }
 
 function renderCellar() {
   const host = $("[data-cellar]");
-  host.innerHTML = STYLES.map(style => {
-    const wines = WINES.filter(w => w.style === style);
+  const allWines = getWines();
+  host.innerHTML = getStyles().map(style => {
+    const wines = allWines.filter(w => w.style === style);
     if (!wines.length) return "";
     return '<div class="cellar-group rv">' +
       '<h3 class="group-title">' + esc(style) + " <span>" + plural(wines.length, "wine", "wines") + "</span></h3>" +
-      wines.map(w =>
-        '<div class="cellar-row" data-row="' + w.id + '">' +
+      wines.map(w => {
+        const specText = spec(w);
+        const buyable = isBuyable(w);
+        const btnLabel = w.soldOut ? "Sold out" : w.price == null ? "Enquire" : "Add";
+        return '<div class="cellar-row' + (w.soldOut ? " is-sold-out" : "") + '" data-row="' + w.id + '">' +
           '<div class="row-info">' +
-            '<p class="row-title"><button type="button" class="link-btn" data-open-wine="' + w.id + '">' + esc(fullName(w)) + "</button></p>" +
-            '<p class="row-line">' + esc(w.line) + "</p>" +
-            '<p class="row-spec">' + esc(spec(w)) + "</p>" +
+            '<p class="row-title"><button type="button" class="link-btn" data-open-wine="' + w.id + '">' + esc(fullName(w)) + "</button>" +
+              (w.soldOut ? ' <span class="sold-tag">Sold out</span>' : "") +
+            "</p>" +
+            (w.line ? '<p class="row-line">' + esc(w.line) + "</p>" : "") +
+            (specText ? '<p class="row-spec">' + esc(specText) + "</p>" : "") +
           "</div>" +
-          '<span class="price">' + formatHKD(w.price) + "</span>" +
-          stepperHTML(1, fullName(w), "row-" + w.id, 1) +
-          '<button type="button" class="gbtn" data-add="' + w.id + '" data-add-qty aria-label="Add ' + esc(fullName(w)) + ' to cart">Add</button>' +
-        "</div>"
-      ).join("") +
+          '<span class="price">' + esc(priceLabel(w)) + "</span>" +
+          (buyable ? stepperHTML(1, fullName(w), "row-" + w.id, 1) : '<span class="row-unavail" aria-hidden="true"></span>') +
+          '<button type="button" class="gbtn" data-add="' + w.id + '" data-add-qty' + (buyable ? "" : " disabled") + ' aria-label="' + esc(btnLabel + " " + fullName(w)) + '">' + esc(btnLabel) + "</button>" +
+        "</div>";
+      }).join("") +
     "</div>";
   }).join("");
 }
@@ -179,6 +214,7 @@ function renderCellar() {
 /* ---------- Wine detail dialog ---------- */
 
 let openWineId = null;
+let openSlide = 0;
 
 function syncWineUrl(id) {
   try {
@@ -191,34 +227,91 @@ function syncWineUrl(id) {
   } catch (e) { /* restricted history (e.g. opaque origin) */ }
 }
 
+function setWineSlide(index) {
+  const dialog = $("#wine-dialog");
+  const wine = openWineId ? wineById(openWineId) : null;
+  if (!dialog || !dialog.open || !wine) return;
+  const photos = photosOf(wine);
+  if (photos.length < 2) return;
+  openSlide = (index + photos.length) % photos.length;
+  const current = photos[openSlide];
+  const img = $(".wd-stage img", dialog);
+  if (img) {
+    img.src = current.large || current.src;
+    img.alt = fullName(wine) + ", photograph " + (openSlide + 1) + " of " + photos.length;
+  }
+  const now = $(".wd-now", dialog);
+  if (now) now.textContent = String(openSlide + 1);
+  for (const btn of $$("[data-wd-slide]", dialog)) {
+    btn.setAttribute("aria-current", String(Number(btn.dataset.wdSlide) === openSlide));
+  }
+}
+
+function renderWineMedia(wine, slideIndex) {
+  const photos = photosOf(wine);
+  if (!photos.length) {
+    return '<div class="wd-vintage" aria-hidden="true"><strong>' + esc(wine.vintage || "NV") + "</strong><span>" + esc(wine.name) + "</span></div>";
+  }
+  if (photos.length === 1) {
+    const p = photos[0];
+    return '<img src="' + esc(p.large || p.src) + '" width="1024" height="1280" alt="' + esc(p.alt || fullName(wine)) + '">';
+  }
+  const safeIdx = Math.min(Math.max(0, slideIndex), photos.length - 1);
+  const current = photos[safeIdx];
+  return '<div class="wd-gallery">' +
+    '<div class="wd-stage">' +
+      '<img src="' + esc(current.large || current.src) + '" width="1024" height="1280" alt="' + esc(fullName(wine) + ", photograph " + (safeIdx + 1) + " of " + photos.length) + '">' +
+      '<div class="wd-nav">' +
+        '<span class="wd-count" aria-live="polite"><span class="wd-now">' + (safeIdx + 1) + "</span> / " + photos.length + "</span>" +
+        '<button type="button" class="wd-arrow" data-wd-step="-1" aria-label="Previous photograph">←</button>' +
+        '<button type="button" class="wd-arrow" data-wd-step="1" aria-label="Next photograph">→</button>' +
+      "</div>" +
+    "</div>" +
+    '<ul class="wd-thumbs" aria-label="Photographs">' +
+      photos.map((p, i) =>
+        '<li><button type="button" class="wd-thumb" data-wd-slide="' + i + '" aria-label="Photograph ' + (i + 1) + " of " + photos.length + '" aria-current="' + (i === safeIdx ? "true" : "false") + '">' +
+          '<img src="' + esc(p.src) + '" alt="" loading="lazy">' +
+        "</button></li>"
+      ).join("") +
+    "</ul>" +
+  "</div>";
+}
+
 export function openWine(id, options = {}) {
   const wine = wineById(id);
   if (!wine) return false;
   const dialog = $("#wine-dialog");
-  const media = wine.card
-    ? '<img src="' + esc(wine.card.src) + '" width="1024" height="1280" alt="' + esc(wine.card.alt) + '">'
-    : '<div class="wd-vintage" aria-hidden="true"><strong>' + wine.vintage + "</strong><span>" + esc(wine.name) + "</span></div>";
-  const drink = wine.drink.replace(/^Drink /, "");
+  const photos = photosOf(wine);
+  const slideIndex = options.keepSlide ? Math.min(openSlide, Math.max(photos.length - 1, 0)) : 0;
+  openSlide = slideIndex;
+
+  const eyebrow = [wine.style, wine.line].filter(Boolean).join(" · ");
+  const drink = wine.drink ? wine.drink.replace(/^Drink /, "") : "";
+  const specs = [
+    ["Style", wine.style],
+    ["Alcohol", wine.abv],
+    ["Bottle", wine.size],
+    ["Drink", drink ? drink.charAt(0).toUpperCase() + drink.slice(1) : ""],
+  ].filter(([, value]) => Boolean(value));
+  const buyable = isBuyable(wine);
+  const ctaLabel = wine.soldOut ? "Sold out" : wine.price == null ? "Enquire in chat" : "Add to cart";
+
   $("[data-wine-detail]", dialog).innerHTML =
-    '<div class="wd-media">' + media + "</div>" +
+    '<div class="wd-media">' + renderWineMedia(wine, slideIndex) + "</div>" +
     '<div class="wd-body">' +
-      '<div class="dlg-head"><p class="eye">' + esc(wine.style + " · " + wine.line) + '</p><button type="button" class="dlg-close" data-close>Close</button></div>' +
+      '<div class="dlg-head"><p class="eye">' + esc(eyebrow) + '</p><button type="button" class="dlg-close" data-close>Close</button></div>' +
       '<h2 id="wd-title" tabindex="-1">' + esc(fullName(wine)) + "</h2>" +
-      '<p class="wd-price">' + formatHKD(wine.price) + "</p>" +
-      '<p class="wd-notes">' + esc(wine.notes) + "</p>" +
-      '<dl class="wd-specs">' +
-        "<dt>Style</dt><dd>" + esc(wine.style) + "</dd>" +
-        "<dt>Alcohol</dt><dd>" + esc(wine.abv) + "</dd>" +
-        "<dt>Bottle</dt><dd>" + esc(wine.size) + "</dd>" +
-        "<dt>Drink</dt><dd>" + esc(drink.charAt(0).toUpperCase() + drink.slice(1)) + "</dd>" +
-      "</dl>" +
-      '<div class="wd-buy">' + stepperHTML(1, fullName(wine), "detail", 1) +
-        '<button type="button" class="gbtn gbtn-solid" data-add="' + wine.id + '" data-add-qty data-add-close>Add to cart</button>' +
+      '<p class="wd-price">' + esc(priceLabel(wine)) + (wine.soldOut ? ' <span class="sold-tag">Sold out</span>' : "") + "</p>" +
+      (wine.notes ? '<p class="wd-notes">' + esc(wine.notes) + "</p>" : "") +
+      (specs.length ? '<dl class="wd-specs">' + specs.map(([k, v]) => "<dt>" + esc(k) + "</dt><dd>" + esc(v) + "</dd>").join("") + "</dl>" : "") +
+      '<div class="wd-buy">' +
+        (buyable ? stepperHTML(1, fullName(wine), "detail", 1) : "") +
+        '<button type="button" class="gbtn gbtn-solid" data-add="' + wine.id + '" data-add-qty data-add-close' + (buyable ? "" : " disabled") + ">" + esc(ctaLabel) + "</button>" +
       "</div>" +
     "</div>";
   openWineId = wine.id;
   if (options.syncUrl !== false) syncWineUrl(wine.id);
-  openDialog(dialog, $("#wd-title", dialog));
+  openDialog(dialog, options.keepOpen ? null : $("#wd-title", dialog));
   return true;
 }
 
@@ -228,6 +321,22 @@ export function openWineFromUrl() {
   const target = $('[data-card="' + id + '"]') || $('[data-row="' + id + '"]');
   if (target) target.scrollIntoView({ behavior: "instant", block: "center" });
   return openWine(id, { syncUrl: false });
+}
+
+/** Re-renders storefront views after a live JohnCRM catalogue update. */
+export function refreshCatalogue() {
+  reconcileCart();
+  renderFeatured();
+  renderCellar();
+  renderCart();
+  const dialog = $("#wine-dialog");
+  if (openWineId && dialog && dialog.open) {
+    if (wineById(openWineId)) {
+      openWine(openWineId, { syncUrl: false, keepOpen: true, keepSlide: true });
+    }
+  } else if (!document.documentElement.classList.contains("age-pending") && !document.querySelector("dialog[open]")) {
+    openWineFromUrl();
+  }
 }
 
 /* ---------- Cart drawer ---------- */
@@ -496,6 +605,12 @@ export function initShop() {
     const openWineBtn = t.closest("[data-open-wine]");
     if (openWineBtn) { openWine(openWineBtn.dataset.openWine); return; }
 
+    const wdStep = t.closest("[data-wd-step]");
+    if (wdStep) { setWineSlide(openSlide + Number(wdStep.dataset.wdStep)); return; }
+
+    const wdSlide = t.closest("[data-wd-slide]");
+    if (wdSlide) { setWineSlide(Number(wdSlide.dataset.wdSlide)); return; }
+
     const addBtn = t.closest("[data-add]");
     if (addBtn) {
       const scope = addBtn.closest(".cellar-row, .wd-buy");
@@ -541,8 +656,14 @@ export function initShop() {
   $("#wine-dialog").addEventListener("close", () => {
     if (openWineId) {
       openWineId = null;
+      openSlide = 0;
       syncWineUrl(null);
     }
+  });
+  $("#wine-dialog").addEventListener("keydown", event => {
+    if (!openWineId || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "ArrowLeft") { event.preventDefault(); setWineSlide(openSlide - 1); }
+    else if (event.key === "ArrowRight") { event.preventDefault(); setWineSlide(openSlide + 1); }
   });
   for (const dialog of $$("dialog.dlg")) dialog.addEventListener("close", afterDialogClose);
 

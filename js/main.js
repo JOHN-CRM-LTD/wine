@@ -2,10 +2,11 @@
  * Page behaviour: the over-18 check, the header and mobile menu, the hero wine
  * picker and the two demo-only forms. The shop is in shop.js.
  */
-import { WINES, fullName } from "./wines.js";
+import { WINES, applyLiveCatalogue, fullName, wineById } from "./wines.js";
 import { formatHKD } from "./pricing.js";
-import { initShop, openWine, openWineFromUrl } from "./shop.js";
+import { initShop, openWine, openWineFromUrl, refreshCatalogue } from "./shop.js";
 import { initScrollbars } from "./scrollbars.js";
+import { resolveFeedUrl, startLiveCatalogue } from "./live-catalogue.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -156,6 +157,25 @@ function initHero() {
   });
   shop.addEventListener("click", () => openWine(featured[current].id));
   pick(0);
+
+  return function syncHero() {
+    featured.forEach((base, i) => {
+      const live = wineById(base.id);
+      if (!live) return;
+      const box = texts.querySelector('.hero-wine[data-i="' + i + '"]');
+      if (!box) return;
+      const nameEl = $(".hw-name", box);
+      const notesEl = $(".hw-notes", box);
+      const priceEl = $(".hw-price strong", box);
+      if (nameEl) nameEl.textContent = live.name;
+      if (notesEl && live.heroNotes) notesEl.textContent = live.heroNotes;
+      if (priceEl) priceEl.textContent = live.price != null ? formatHKD(live.price) : "Price on enquiry";
+      const pickBtn = picker.querySelector('.pick[data-pick="' + i + '"] .pick-name');
+      if (pickBtn) pickBtn.textContent = live.name;
+    });
+    const active = wineById(featured[current].id) || featured[current];
+    shop.setAttribute("aria-label", "Shop this wine: " + fullName(active));
+  };
 }
 
 /* ---------- Demo-only actions ---------- */
@@ -189,8 +209,21 @@ function initDemoForms() {
 
 const agePending = initAgeGate(() => openWineFromUrl());
 initHeader();
-initHero();
+const syncHero = initHero();
 initShop();
 initDemoForms();
 initScrollbars();
 if (!agePending) openWineFromUrl();
+
+const feedUrl = resolveFeedUrl($("#main")?.dataset.menuFeed);
+if (feedUrl) {
+  startLiveCatalogue({
+    feedUrl,
+    fallbackWines: WINES,
+    onUpdate(catalogue) {
+      if (!applyLiveCatalogue(catalogue)) return;
+      syncHero();
+      refreshCatalogue();
+    },
+  });
+}

@@ -118,22 +118,59 @@ export const WINES = [
   }
 ];
 
-const BY_ID = new Map(WINES.map(w => [w.id, w]));
+let activeStyles = STYLES;
+let activeWines = WINES;
+let byId = new Map(WINES.map(w => [w.id, w]));
+let byCrmId = new Map();
 
-export function wineById(id) {
-  return BY_ID.get(id) || null;
+export function getStyles() {
+  return activeStyles;
 }
 
-/** Resolves a valid wine id from a URL search string such as "?wine=brut-rose-2019". */
+export function getWines() {
+  return activeWines;
+}
+
+/** Replaces the active catalogue with live items mapped from JohnCRM's Website menu feed. */
+export function applyLiveCatalogue(catalogue) {
+  if (!catalogue || !Array.isArray(catalogue.wines) || !catalogue.wines.length) return false;
+  activeStyles = Array.isArray(catalogue.styles) && catalogue.styles.length ? catalogue.styles : STYLES;
+  activeWines = catalogue.wines;
+  byId = new Map(activeWines.map(w => [w.id, w]));
+  byCrmId = new Map();
+  for (const w of activeWines) {
+    if (w.crmId != null) {
+      byCrmId.set(String(w.crmId), w);
+      byCrmId.set("crm-" + String(w.crmId), w);
+    }
+  }
+  return true;
+}
+
+/** Resets to the bundled static catalogue (primarily for tests). */
+export function resetCatalogue() {
+  activeStyles = STYLES;
+  activeWines = WINES;
+  byId = new Map(WINES.map(w => [w.id, w]));
+  byCrmId = new Map();
+}
+
+export function wineById(id) {
+  if (id === null || id === undefined) return null;
+  const key = String(id).trim().toLowerCase();
+  return byId.get(key) || byCrmId.get(key) || null;
+}
+
+/** Resolves a valid wine id from a URL search string such as "?wine=brut-rose-2019" or "?wine=42". */
 export function wineIdFromSearch(search) {
   if (typeof search !== "string" || !search) return null;
   const raw = new URLSearchParams(search).get("wine");
   if (!raw) return null;
-  const id = raw.trim().toLowerCase();
-  return BY_ID.has(id) ? id : null;
+  const wine = wineById(raw);
+  return wine ? wine.id : null;
 }
 
-/** "2019 Brut Rosé" */
+/** "2019 Brut Rosé" (or just name for non-vintage items) */
 export function fullName(wine) {
-  return wine.vintage + " " + wine.name;
+  return wine.vintage ? wine.vintage + " " + wine.name : wine.name;
 }
