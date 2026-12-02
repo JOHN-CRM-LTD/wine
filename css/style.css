@@ -119,9 +119,14 @@ button { font: inherit; color: inherit; }
 }
 .hph-zoom img.is-on { opacity: 1; }
 .hph-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,9,8,.82), rgba(8,9,8,.1) 38%, rgba(8,9,8,.1) 62%, rgba(8,9,8,.8)), linear-gradient(180deg, rgba(8,9,8,.55), transparent 22%, transparent 90%, var(--ink)); }
-/* Warm light behind the bottle; it slowly brightens and dims under motion. */
-.hph-glow { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: .6;
-  background: radial-gradient(ellipse 24% 50% at 50% 50%, rgba(232,164,86,.2), rgba(232,164,86,.07) 45%, transparent 78%); }
+/*
+ * A small, soft glint where the light catches the bottle's right shoulder. The box matches
+ * the photo; --gx/--gy (photo percentages, from js/wines.js) place the glint. Under motion it
+ * slowly brightens and fades.
+ */
+.hph-glint { position: absolute; z-index: 1; top: 0; bottom: 0; left: 50%; height: 100%; aspect-ratio: 1536 / 1024; transform: translateX(-50%); pointer-events: none; mix-blend-mode: screen; }
+.hph-glint::after { content: ""; position: absolute; left: var(--gx); top: var(--gy); width: 2.6%; height: 13%; transform: translate(-50%, -50%) rotate(-20deg); border-radius: 50%; opacity: .55;
+  background: radial-gradient(closest-side, rgba(255,238,204,.5), rgba(255,226,170,.16) 55%, transparent); transition: left 1.4s ease, top 1.4s ease; }
 .hgrid { position: relative; z-index: 2; flex: 1; display: flex; justify-content: space-between; gap: 40px; padding: 150px var(--pad) 72px; }
 .hero-left { flex: 0 1 400px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
 .hero-intro .eye { margin-bottom: 22px; }
@@ -376,7 +381,7 @@ dialog.checkout { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh
 /* Motion, only for people who have not asked for less */
 @keyframes in { from { opacity: 0; transform: translateY(28px); } }
 @keyframes kb { to { transform: scale(1.03); } }
-@keyframes glow { from { opacity: .3; } to { opacity: 1; } }
+@keyframes glint { from { opacity: .1; } to { opacity: .8; } }
 @keyframes rise { from { opacity: 0; transform: translateY(40px); } }
 @keyframes drop { from { transform: translateY(-100%); } }
 @keyframes slide { from { transform: translateX(100%); } }
@@ -391,7 +396,7 @@ dialog.checkout { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh
   html.age-pending .top > .mark, html.age-pending .top-actions, html.age-pending .hero-intro,
   html.age-pending .side, html.age-pending .hero-right { animation-play-state: paused; }
   .hph-zoom { animation: kb 20s ease-in-out infinite alternate; }
-  .hph-glow { animation: glow 7s ease-in-out infinite alternate; }
+  .hph-glint::after { animation: glint 6s ease-in-out infinite alternate; }
   .top.is-fixed { animation: drop .45s cubic-bezier(.2,.7,.2,1); }
   .top.is-fixed > .mark, .top.is-fixed .top-actions { animation: none; }
   .mnav:not([hidden]) { animation: in .5s both; }

@@ -21,7 +21,7 @@ export const WINES = [
     notes: "Pinot noir and chardonnay, four years on lees. Wild strawberry, blood orange and warm brioche, with a fine bead and a long, dry finish.",
     heroNotes: "Four years on lees. Wild strawberry, blood orange and warm brioche, with a fine bead and a long, dry finish.",
     featured: true,
-    hero: { src: "images/hero-rose.jpg", alt: "A bottle of Aldermoor 2019 Brut Rosé on black stone" },
+    hero: { src: "images/hero-rose.jpg", alt: "A bottle of Aldermoor 2019 Brut Rosé on black stone", glint: [55.3, 46.4] },
     card: { src: "images/card-rose.jpg", alt: "Aldermoor 2019 Brut Rosé beside a poured flute" }
   },
   {
@@ -37,7 +37,7 @@ export const WINES = [
     notes: "Hand-picked from our oldest block and aged eleven months in French oak. Morello cherry, forest floor and clove, carried by silky tannins.",
     heroNotes: "Eleven months in French oak. Morello cherry, forest floor and clove, carried by silky tannins.",
     featured: true,
-    hero: { src: "images/hero-pinot.jpg", alt: "A bottle of Aldermoor 2022 Pinot Noir on black stone" },
+    hero: { src: "images/hero-pinot.jpg", alt: "A bottle of Aldermoor 2022 Pinot Noir on black stone", glint: [55.0, 42.5] },
     card: { src: "images/card-pinot.jpg", alt: "Aldermoor 2022 Pinot Noir beside a poured glass" }
   },
   {
@@ -53,7 +53,7 @@ export const WINES = [
     notes: "Whole-bunch pressed and wild-fermented in French oak puncheons. White peach, grilled hazelnut and lemon curd, with a line of flinty acidity.",
     heroNotes: "Wild-fermented in French oak puncheons. White peach, grilled hazelnut and lemon curd, with flinty acidity.",
     featured: true,
-    hero: { src: "images/hero-chardonnay.jpg", alt: "A bottle of Aldermoor 2023 Chardonnay on black stone" },
+    hero: { src: "images/hero-chardonnay.jpg", alt: "A bottle of Aldermoor 2023 Chardonnay on black stone", glint: [55.2, 41.0] },
     card: { src: "images/card-chardonnay.jpg", alt: "Aldermoor 2023 Chardonnay beside a poured glass" }
   },
   {

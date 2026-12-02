@@ -22,7 +22,7 @@ The shop is a **demo store**:
 - `js/wines.js`: the catalogue. It is the one place to add a wine, change a price or retire a wine. A retired wine is dropped from carts on their next visit.
 - `js/pricing.js`: money, delivery and phone rules, with no DOM.
 - `js/shop.js`: the cart, wine detail, cart drawer and three-step checkout.
-- `js/main.js`: the over-18 check, the header and mobile menu, the hero wine picker and the two demo-only forms. The warm glow behind the hero bottle is CSS only (`.hph-glow`).
+- `js/main.js`: the over-18 check, the header and mobile menu, the hero wine picker and the two demo-only forms. The soft glint on each hero bottle's shoulder is placed by `hero.glint` in `js/wines.js` and drawn in CSS (`.hph-glint`).
 - `tests/pricing.test.mjs`: tests for the delivery rules, totals, phone numbers and catalogue. No dependencies.
 - `images/`: the supplied photographs, plus `age-gate.webp`, the backdrop of the over-18 check.
 - `fonts/`: Cormorant Garamond and Jost, latin woff2 from Fontsource 5.3.0 (SIL Open Font License).

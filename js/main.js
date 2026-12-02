@@ -101,6 +101,7 @@ function initHero() {
   const texts = $("[data-hero-texts]");
   const picker = $("[data-hero-picker]");
   const shop = $("[data-hero-shop]");
+  const glint = $("[data-hero-glint]");
 
   const first = $("img", photos);
   const imgs = featured.map((w, i) => {
@@ -141,6 +142,10 @@ function initHero() {
     });
     $$(".pick", picker).forEach((b, n) => b.setAttribute("aria-pressed", String(n === i)));
     shop.setAttribute("aria-label", "Shop this wine: " + fullName(featured[i]));
+    // The glint sits where light catches the bottle's right shoulder in each photo.
+    const [gx, gy] = featured[i].hero.glint || [];
+    glint.hidden = gx === undefined;
+    if (gx !== undefined) glint.style.cssText = "--gx:" + gx + "%;--gy:" + gy + "%";
   };
   picker.addEventListener("click", event => {
     const b = event.target.closest("[data-pick]");
