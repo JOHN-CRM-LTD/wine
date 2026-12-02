@@ -87,6 +87,15 @@ HTTPS is enforced in the Pages settings.
 
 DNS is a DNS-only Cloudflare CNAME, `wine` → `john-crm-ltd.github.io`. Website updates need no DNS change.
 
+**Temporary, since 2 December 2026.** The Cloudflare record has not been added yet, so the custom domain is off and the site is served at https://john-crm-ltd.github.io/wine/.
+
+When the record exists, switch back:
+1. Add a root `CNAME` file containing `wine.johncrm.com`, then commit and push it.
+2. Set the custom domain in the Pages settings (`PUT /repos/JOHN-CRM-LTD/wine/pages {"cname":"wine.johncrm.com"}`).
+3. Once GitHub has issued the certificate, enforce HTTPS.
+
+The GitHub address then redirects to wine.johncrm.com.
+
 ## JohnCRM website chat
 
 The page loads the official JohnCRM widget from `https://app.johncrm.com/widget/chat.js`, asynchronously, at the end of `index.html`.
