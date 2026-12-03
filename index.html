@@ -228,7 +228,7 @@
     <div class="cart-foot" data-cart-foot>
       <p class="cart-progress" data-cart-progress></p>
       <div class="sum-row"><span>Subtotal</span><span data-cart-subtotal>HK$0</span></div>
-      <p class="small">Delivery is chosen at checkout.</p>
+      <p class="small">Choose Hong Kong delivery or free shop collection at checkout.</p>
       <button type="button" class="gbtn gbtn-solid gbtn-block" data-start-checkout>Checkout</button>
     </div>
   </div>
@@ -251,6 +251,21 @@
     </ol>
 
     <div class="co-step" data-step="1">
+      <fieldset class="fulfil">
+        <legend>How would you like to receive your wine?</legend>
+        <div class="fulfil-options">
+          <label class="fulfil-opt">
+            <input type="radio" name="fulfilment" value="delivery" checked>
+            <span class="fo-name">Deliver in Hong Kong</span>
+            <span class="fo-sub">Standard HK$80 (free from 6 bottles) or Express</span>
+          </label>
+          <label class="fulfil-opt">
+            <input type="radio" name="fulfilment" value="collect">
+            <span class="fo-name">Reserve &amp; collect at shop</span>
+            <span class="fo-sub">Free · Aldermoor Cellar Door, Thu–Mon 11am–5pm</span>
+          </label>
+        </div>
+      </fieldset>
       <div class="field">
         <label for="co-name">Full name</label>
         <input id="co-name" name="name" autocomplete="name" maxlength="80" required aria-describedby="co-name-err">
@@ -268,32 +283,41 @@
           <p class="err" id="co-phone-err"></p>
         </div>
       </div>
-      <div class="field">
-        <label for="co-addr1">Flat, floor and building</label>
-        <input id="co-addr1" name="address1" autocomplete="address-line1" maxlength="120" required aria-describedby="co-addr1-err">
-        <p class="err" id="co-addr1-err"></p>
-      </div>
-      <div class="field">
-        <label for="co-addr2">Street <span class="opt">(optional)</span></label>
-        <input id="co-addr2" name="address2" autocomplete="address-line2" maxlength="120">
-      </div>
-      <div class="field">
-        <label id="co-district-label" for="co-district">District</label>
-        <div class="district-picker">
-          <select id="co-district" name="district" required aria-describedby="co-district-err" data-districts>
-            <option value="">Choose a district</option>
-          </select>
-          <button type="button" id="district-trigger" role="combobox" aria-expanded="false"
-                  aria-controls="district-options" aria-labelledby="co-district-label"
-                  aria-required="true" aria-describedby="co-district-err" hidden>Choose a district</button>
-          <div class="district-popup" inert>
-            <div id="district-options" role="listbox" tabindex="-1" aria-labelledby="co-district-label" data-scrollport></div>
-          </div>
+      <div data-delivery-fields>
+        <div class="field">
+          <label for="co-addr1">Flat, floor and building</label>
+          <input id="co-addr1" name="address1" autocomplete="address-line1" maxlength="120" required aria-describedby="co-addr1-err">
+          <p class="err" id="co-addr1-err"></p>
         </div>
-        <p class="err" id="co-district-err"></p>
+        <div class="field">
+          <label for="co-addr2">Street <span class="opt">(optional)</span></label>
+          <input id="co-addr2" name="address2" autocomplete="address-line2" maxlength="120">
+        </div>
+        <div class="field">
+          <label id="co-district-label" for="co-district">District</label>
+          <div class="district-picker">
+            <select id="co-district" name="district" required aria-describedby="co-district-err" data-districts>
+              <option value="">Choose a district</option>
+            </select>
+            <button type="button" id="district-trigger" role="combobox" aria-expanded="false"
+                    aria-controls="district-options" aria-labelledby="co-district-label"
+                    aria-required="true" aria-describedby="co-district-err" hidden>Choose a district</button>
+            <div class="district-popup" inert>
+              <div id="district-options" role="listbox" tabindex="-1" aria-labelledby="co-district-label" data-scrollport></div>
+            </div>
+          </div>
+          <p class="err" id="co-district-err"></p>
+        </div>
+      </div>
+      <div data-collect-fields hidden>
+        <div class="field">
+          <label for="co-pickup">Preferred collection time <span class="opt">(optional)</span></label>
+          <input id="co-pickup" name="pickup" maxlength="80" placeholder="e.g. Saturday 2pm">
+        </div>
+        <p class="small">Free collection at Aldermoor Cellar Door (Thu–Mon, 11am–5pm). Please bring photo ID confirming you are 18 or over.</p>
       </div>
       <div class="co-actions">
-        <button type="submit" class="gbtn gbtn-solid">Continue to delivery</button>
+        <button type="submit" class="gbtn gbtn-solid" data-step1-next>Continue to delivery</button>
       </div>
     </div>
 
@@ -319,7 +343,7 @@
       <p class="demo-pay">Demo store: no payment is taken.</p>
       <div class="co-actions">
         <button type="button" class="gbtn" data-co-back>Back</button>
-        <button type="submit" class="gbtn gbtn-solid">Place order</button>
+        <button type="submit" class="gbtn gbtn-solid" data-place-btn>Place order</button>
       </div>
     </div>
 

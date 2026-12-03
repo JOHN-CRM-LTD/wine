@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  DISTRICTS, MAX_PER_WINE, bottleCount, bottlesToFreeDelivery, clampQty, formatHKD,
+  DISTRICTS, MAX_PER_WINE, PICKUP_OPTION, bottleCount, bottlesToFreeDelivery, clampQty, formatHKD,
   formatHKPhone, hkPhone, orderTotal, shippingOptions, subtotal
 } from "../js/pricing.js";
 import { WINES, wineById, wineIdFromSearch } from "../js/wines.js";
@@ -41,6 +41,8 @@ test("totals add lines and delivery", () => {
   assert.equal(bottleCount(lines), 3);
   assert.equal(subtotal(lines), 1220);
   assert.equal(orderTotal(1220, byId(shippingOptions("eastern", 3), "standard")), 1300);
+  assert.equal(orderTotal(1220, PICKUP_OPTION), 1220);
+  assert.equal(PICKUP_OPTION.fee, 0);
   assert.equal(orderTotal(1220, null), 1220);
 });
 

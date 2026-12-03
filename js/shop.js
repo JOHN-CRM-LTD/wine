@@ -6,7 +6,7 @@
 import { getStyles, getWines, fullName, wineById, wineIdFromSearch } from "./wines.js";
 import { initDistrictPicker } from "./district-picker.js";
 import {
-  DISTRICTS, MAX_PER_WINE, REGIONS, bottleCount, bottlesToFreeDelivery, clampQty, districtById,
+  DISTRICTS, MAX_PER_WINE, PICKUP_OPTION, REGIONS, bottleCount, bottlesToFreeDelivery, clampQty, districtById,
   formatHKD, formatHKPhone, hkPhone, orderTotal, shippingOptions, subtotal
 } from "./pricing.js";
 
@@ -394,7 +394,24 @@ function openCart() {
 /* ---------- Checkout ---------- */
 
 const form = () => $("#co-form");
-const checkout = { step: 1, shipId: "standard" };
+const checkout = { step: 1, fulfilment: "delivery", shipId: "standard" };
+
+function syncFulfilmentUI() {
+  const collect = checkout.fulfilment === "collect";
+  const dialog = $("#checkout");
+  $("[data-delivery-fields]", dialog).hidden = collect;
+  $("[data-collect-fields]", dialog).hidden = !collect;
+  const dot2 = $('[data-step-dot="2"]', dialog);
+  if (dot2) dot2.textContent = collect ? "Collection" : "Delivery";
+  const next1 = $("[data-step1-next]", dialog);
+  if (next1) next1.textContent = collect ? "Continue to collection" : "Continue to delivery";
+  const placeBtn = $("[data-place-btn]", dialog);
+  if (placeBtn) placeBtn.textContent = collect ? "Confirm reservation" : "Place order";
+  if (collect) {
+    setError("address1", "");
+    setError("district", "");
+  }
+}
 
 const FIELD_MESSAGES = {
   name: "Enter your name.",
@@ -430,24 +447,27 @@ function setError(field, message) {
 function details() {
   const f = form().elements;
   return {
+    fulfilment: checkout.fulfilment,
     name: f.name.value.trim(),
     email: f.email.value.trim(),
     phone: hkPhone(f.phone.value),
     address1: f.address1.value.trim(),
     address2: f.address2.value.trim(),
-    district: districtById(f.district.value)
+    district: districtById(f.district.value),
+    pickup: f.pickup ? f.pickup.value.trim() : ""
   };
 }
 
 function validateDetails() {
   const f = form().elements;
   const d = details();
+  const collect = d.fulfilment === "collect";
   const bad = {
     name: !d.name,
     email: !d.email || !f.email.validity.valid,
     phone: !d.phone,
-    address1: !d.address1,
-    district: !d.district
+    address1: !collect && !d.address1,
+    district: !collect && !d.district
   };
   let first = null;
   for (const key of Object.keys(bad)) {
@@ -458,7 +478,11 @@ function validateDetails() {
   return !first;
 }
 
-const STEP_TITLES = { 1: "Your details", 2: "Delivery", 3: "Review your order" };
+function stepTitle(step) {
+  if (step === 1) return "Your details";
+  if (step === 2) return checkout.fulfilment === "collect" ? "Shop collection" : "Delivery";
+  return checkout.fulfilment === "collect" ? "Review your reservation" : "Review your order";
+}
 
 function goStep(step) {
   checkout.step = step;
@@ -474,7 +498,7 @@ function goStep(step) {
   }
   if (!done) {
     $("[data-co-step-label]", dialog).textContent = "Step " + step + " of 3";
-    $("#co-title", dialog).textContent = STEP_TITLES[step];
+    $("#co-title", dialog).textContent = stepTitle(step);
   }
   if (step === 2) renderShipping();
   if (step === 3) renderReview();
@@ -482,6 +506,9 @@ function goStep(step) {
 }
 
 function currentShipping() {
+  if (checkout.fulfilment === "collect") {
+    return { district: null, options: [PICKUP_OPTION], chosen: PICKUP_OPTION };
+  }
   const d = details();
   const options = d.district ? shippingOptions(d.district.id, bottleCount(cartLines())) : [];
   if (!options.some(o => o.id === checkout.shipId)) checkout.shipId = options.length ? options[0].id : "standard";
@@ -494,6 +521,19 @@ function feeText(amount) {
 
 function renderShipping() {
   const { district, options } = currentShipping();
+  if (checkout.fulfilment === "collect") {
+    $("[data-ship-legend]").textContent = "Collect at Aldermoor Cellar Door";
+    $("[data-ship-options]").innerHTML = options.map(o =>
+      '<label class="ship-opt">' +
+        '<input type="radio" name="ship" value="' + o.id + '" checked>' +
+        '<span class="so-name">' + esc(o.name) + "</span>" +
+        '<span class="so-eta">' + esc(o.eta) + "</span>" +
+        '<span class="so-fee">' + feeText(o.fee) + "</span>" +
+      "</label>"
+    ).join("");
+    $("[data-ship-note]").textContent = "We will hold your bottles at the cellar door. Please bring photo ID confirming you are 18 or over when collecting.";
+    return;
+  }
   const bottles = bottleCount(cartLines());
   $("[data-ship-legend]").textContent = "Delivery to " + district.name;
   $("[data-ship-options]").innerHTML = options.map(o =>
@@ -513,7 +553,22 @@ function renderShipping() {
 
 function reviewHTML(snapshot) {
   const { lines, delivery, sub, total, to } = snapshot;
-  return '<h3>Your order</h3>' +
+  const collect = to.fulfilment === "collect";
+  const recipient = collect
+    ? '<p class="review-to"><strong>Collect at</strong>' +
+        "Aldermoor Estate Cellar Door · Thu–Mon, 11am–5pm<br>" +
+        (to.pickup ? "Preferred time: " + esc(to.pickup) + "<br>" : "") +
+        esc(to.name) + "<br>" +
+        esc(formatHKPhone(to.phone)) + " · " + esc(to.email) +
+        "<br>" + esc(delivery.name) + ", " + esc(delivery.eta.toLowerCase()) +
+      "</p>"
+    : '<p class="review-to"><strong>Deliver to</strong>' +
+        esc(to.name) + "<br>" + esc(to.address1) + "<br>" + (to.address2 ? esc(to.address2) + "<br>" : "") +
+        esc(to.district.name) + ", " + esc(to.district.region) + "<br>" +
+        esc(formatHKPhone(to.phone)) + " · " + esc(to.email) +
+        "<br>" + esc(delivery.name) + ", " + esc(delivery.eta.toLowerCase()) +
+      "</p>";
+  return '<h3>' + (collect ? "Your reservation" : "Your order") + "</h3>" +
     '<ul class="review-lines">' + lines.map(l =>
       "<li><span>" + l.qty + " × " + esc(l.name) + "</span><span>" + formatHKD(l.price * l.qty) + "</span></li>"
     ).join("") + "</ul>" +
@@ -523,12 +578,7 @@ function reviewHTML(snapshot) {
       (delivery.surcharge ? "<li><span>Islands surcharge</span><span>" + formatHKD(delivery.surcharge) + "</span></li>" : "") +
       '<li class="total"><span>Total</span><span>' + formatHKD(total) + "</span></li>" +
     "</ul>" +
-    '<p class="review-to"><strong>Deliver to</strong>' +
-      esc(to.name) + "<br>" + esc(to.address1) + "<br>" + (to.address2 ? esc(to.address2) + "<br>" : "") +
-      esc(to.district.name) + ", " + esc(to.district.region) + "<br>" +
-      esc(formatHKPhone(to.phone)) + " · " + esc(to.email) +
-      "<br>" + esc(delivery.name) + ", " + esc(delivery.eta.toLowerCase()) +
-    "</p>";
+    recipient;
 }
 
 function snapshotOrder() {
@@ -558,21 +608,28 @@ function placeOrder() {
   }
   setError("age", "");
   const order = snapshotOrder();
+  const collect = order.to.fulfilment === "collect";
   const number = orderNumber();
   const first = order.to.name.split(/\s+/)[0];
   const dialog = $("#checkout");
-  $("[data-co-step-label]", dialog).textContent = "Order placed";
+  $("[data-co-step-label]", dialog).textContent = collect ? "Reservation placed" : "Order placed";
   $("#co-title", dialog).textContent = "Thank you, " + first + ".";
   $("[data-confirmation]", dialog).innerHTML =
     '<div class="confirm">' +
-      '<p class="confirm-no">Order <strong>' + number + "</strong>. This is a demo, so nothing will be charged or shipped.</p>" +
+      '<p class="confirm-no">' +
+        (collect
+          ? "Reservation <strong>" + number + "</strong> confirmed for shop collection. This is a demo, so nothing will be charged."
+          : "Order <strong>" + number + "</strong>. This is a demo, so nothing will be charged or shipped.") +
+      "</p>" +
       '<div class="review">' + reviewHTML(order) + "</div>" +
     "</div>";
   cart.clear();
   saveCart();
   renderCart();
   form().reset();
+  checkout.fulfilment = "delivery";
   checkout.shipId = "standard";
+  syncFulfilmentUI();
   goStep("done");
 }
 
@@ -580,6 +637,7 @@ function openCheckout() {
   if (!cart.size) return;
   for (const d of $$("dialog[open]")) d.close();
   const dialog = $("#checkout");
+  syncFulfilmentUI();
   goStep(1);
   openDialog(dialog, form().elements.name);
 }
@@ -679,6 +737,10 @@ export function initShop() {
   f.addEventListener("submit", onCheckoutSubmit);
   f.addEventListener("input", event => { if (event.target.name && FIELD_MESSAGES[event.target.name]) setError(event.target.name, ""); });
   f.addEventListener("change", event => {
+    if (event.target.name === "fulfilment") {
+      checkout.fulfilment = event.target.value === "collect" ? "collect" : "delivery";
+      syncFulfilmentUI();
+    }
     if (event.target.name === "ship") checkout.shipId = event.target.value;
     if (event.target.name === "age") setError("age", "");
   });

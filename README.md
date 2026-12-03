@@ -36,14 +36,15 @@ Prices are whole Hong Kong dollars. Delivery is to Hong Kong's 18 districts only
 
 | Option | Price | Rule |
 | --- | --- | --- |
+| Reserve & collect at shop (Thu–Mon, 11am–5pm) | Free | Ready within 2 hours; photo ID confirming 18+ required |
 | Standard, 2 to 3 working days | HK$80 | Free from six bottles |
 | Express, next working day | HK$160 | Not offered to the Islands district |
 | Islands district surcharge | +HK$100 | Added to any delivery there |
 
 Other rules:
 - At most 24 bottles of each wine per order.
-- Checkout needs a name, an email, an 8-digit Hong Kong phone, the flat/floor/building and a district.
-- The buyer must tick "I confirm I am 18 or over" before placing the order.
+- Delivery checkout needs a name, an email, an 8-digit Hong Kong phone, the flat/floor/building and a district; shop collection needs a name, an email, an 8-digit Hong Kong phone, and an optional preferred collection time.
+- The buyer must tick "I confirm I am 18 or over" before placing the order or reservation.
 
 **Over-18 check.** A visitor's "yes" is remembered for 30 days in their browser. "No" is never stored. If storage is blocked, the question is asked on every visit.
 

@@ -10,6 +10,15 @@ export const STANDARD_FEE = 80;
 export const EXPRESS_FEE = 160;
 export const ISLANDS_SURCHARGE = 100;
 
+export const PICKUP_OPTION = {
+  id: "collect",
+  name: "Shop collection",
+  eta: "Ready within 2 hours (Thu–Mon, 11am–5pm)",
+  base: 0,
+  surcharge: 0,
+  fee: 0
+};
+
 /** Hong Kong's 18 districts, grouped by region. Hong Kong has no postcodes. */
 export const DISTRICTS = [
   { id: "central-western", name: "Central and Western", region: "Hong Kong Island" },
